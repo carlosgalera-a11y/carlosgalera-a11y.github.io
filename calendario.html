@@ -17,6 +17,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
+  // Puente de vuelta a calendario.win tras entrar con Google. calendario.win no está en la lista
+  // de direcciones de vuelta de Supabase, así que pide volver aquí (arditifilehub.com, que sí lo
+  // está) con ?a=calwin. Antes de que supabase-js lea y borre el #access_token, se reenvía tal cual
+  // a calendario.win, que es quien lo procesa. El hash no viaja a ningún servidor.
+  (function () {
+    if (location.hostname === 'calendario.win') return;
+    if (new URLSearchParams(location.search).get('a') !== 'calwin') return;
+    if (/access_token=|error_description=/.test(location.hash)) location.replace('https://calendario.win/' + location.hash);
+    else location.replace('https://calendario.win/');
+  })();
   // Tema: 'auto' (sistema) | 'light' | 'dark'. Se aplica antes de pintar para no
   // ver un fogonazo blanco al abrir en oscuro.
   (function () {
@@ -886,7 +896,7 @@
     <input id="lemail" type="email" placeholder="Email" autocomplete="username">
     <input id="lpass" type="password" placeholder="Contraseña" autocomplete="current-password">
     <button id="lbtn" class="btn primary" style="width:100%">Entrar</button>
-    <p style="font-size:11px;color:var(--muted);margin-top:8px">Misma cuenta que la webapp FileHub. Si ya has entrado en FileHub en este navegador, la sesión se comparte sola.</p>
+    <p style="font-size:11px;color:var(--muted);margin-top:8px">Misma cuenta que la webapp FileHub. Solo hace falta entrar una vez en cada navegador.</p>
   </div>
 
   <details class="panelcard" id="parteCard" hidden>
@@ -3105,7 +3115,8 @@ $('gbtn').onclick = async () => {
   const { error } = await sb.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `${location.origin}${location.pathname}`,
+      // En calendario.win se vuelve por el puente de arditifilehub.com (ver la cabecera del archivo).
+      redirectTo: EN_CALWIN ? 'https://arditifilehub.com/calendario.html?a=calwin' : `${location.origin}${location.pathname}`,
       queryParams: { access_type: 'offline', prompt: 'select_account' },
     },
   });
