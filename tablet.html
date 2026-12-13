@@ -646,6 +646,38 @@
     .rutinas { grid-template-columns: repeat(7, minmax(120px, 1fr)); overflow-x: auto; }
     .reloj b { font-size: 30px; }
   }
+
+  /* ── Piel bento cuando va incrustada en calendario.html / calendario.win (html.solo) ──
+     Las mismas casillas que la portada «Inicio»: tarjeta, borde fino, esquinas de 18 px y
+     sombra suave. Solo cambia el aspecto; la tablet de pared (sin ?solo) queda como estaba. */
+  html.solo { --shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.06); }
+  html.solo[data-tema="dark"] { --shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.30); }
+  html.solo .hoy-card, html.solo .cap-fila, html.solo .ct-fila, html.solo .el-tarjeta, html.solo .an-doc,
+  html.solo .pr-grupo, html.solo .vj-dia, html.solo .vu, html.solo .eg-kpi, html.solo .eg-col,
+  html.solo .cap-nueva, html.solo .ct-barra, html.solo .pr-subir, html.solo .vj-sel {
+    background-color: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+  }
+  html.solo .vj-portada { border-radius: 20px; box-shadow: var(--shadow); }
+  html.solo .vu { background: linear-gradient(135deg, color-mix(in srgb, var(--ev-trip-dot) 12%, transparent), transparent 60%), var(--card); }
+  html.solo .hoy-card { padding: 14px 16px; }
+  html.solo .hoy-cab h4 { font-size: 14px; }
+  /* La franja de color de CAP y Contactos pasa de borde grueso a una barrita interior */
+  html.solo .cap-fila, html.solo .ct-fila { border-left-width: 1px; padding: 13px 16px 13px 18px; position: relative; }
+  html.solo .cap-fila::before, html.solo .ct-fila::before {
+    content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--indigo);
+  }
+  html.solo .cap-fila.venc::before { background: var(--prio-high); }
+  html.solo .cap-nueva, html.solo .ct-barra { padding: 10px; margin-bottom: 14px; }
+  html.solo .pr-subir { border-style: dashed; padding: 14px; }
+  html.solo .el-tarjeta > a { min-height: 68px; }
+  html.solo .eg-col { padding: 12px; }
+  html.solo .cap-lista, html.solo .ct-lista, html.solo .el-lista, html.solo .an-lista,
+  html.solo .vu-lista, html.solo .vj-dias, html.solo #contenido > .hoy, html.solo .eg-cols { gap: 14px; }
+  html.solo .vj-dia-cab { background: transparent; }
+  @media (max-width: 700px) {
+    html.solo .cap-nueva { grid-template-columns: minmax(0, 1fr); }
+    html.solo .eg-cols { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
 </head>
 <body>
