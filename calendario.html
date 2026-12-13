@@ -619,6 +619,109 @@
   .mas-grid button i { font-size: 24px; margin-bottom: 4px; }
   .mas-grid button.on { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
   #tabbar { display: none; }
+
+  /* ── Portada bento ── */
+  body.en-inicio .leyenda, body.en-inicio .extras, body.en-inicio #parteCard,
+  body.en-inicio #prev, body.en-inicio #next, body.en-inicio #hoyBtn, body.en-inicio .fab { display: none !important; }
+  .bento {
+    display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr);
+    grid-template-areas:
+      "hoy hoy sem sem"
+      "hoy hoy tar prox"
+      "chat chat tar prox"
+      "chat chat enc vj"
+      "atj atj enc vj";
+  }
+  .b-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .b-card[hidden] { display: none; }
+  .b-card h2 { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .b-hoy { grid-area: hoy; background: linear-gradient(140deg, var(--indigo-soft), var(--card) 65%); }
+  .b-semana { grid-area: sem; }
+  .b-tareas { grid-area: tar; }
+  .b-prox { grid-area: prox; }
+  .b-chat { grid-area: chat; min-height: 300px; }
+  .b-encargo { grid-area: enc; }
+  .b-viaje { grid-area: vj; }
+  .b-atajos { grid-area: atj; }
+  .b-hoy-cab { display: flex; align-items: flex-start; gap: 10px; }
+  .b-hoy-cab > div { flex: 1; }
+  .b-saludo { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .b-fecha { font-family: 'Hanken Grotesk', 'Inter', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .b-fecha b { color: var(--indigo); }
+  .b-add { flex: none; }
+  .b-turnos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .b-lista { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .b-sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .b-dia {
+    font-family: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 14px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0;
+  }
+  .b-dia:hover { border-color: var(--line-hover); }
+  .b-dia.hoy { border-color: var(--indigo); background: var(--indigo-soft); }
+  .b-dow { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .b-num { font-family: 'Hanken Grotesk', 'Inter', sans-serif; font-size: 18px; font-weight: 800; }
+  .b-dia.hoy .b-num { color: var(--indigo); }
+  .b-bar { display: flex; flex-direction: column; gap: 2px; width: 70%; }
+  .b-bar i { display: block; height: 5px; border-radius: 3px; }
+  .b-bar i.libre { background: var(--line); }
+  .b-n { font-size: 10px; color: var(--muted); min-height: 13px; }
+  .b-prox-f { display: flex; align-items: center; gap: 8px; }
+  .b-prox-d { flex: none; width: 42px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .b-prox-f .fila-ev { flex: 1; min-width: 0; padding: 6px 9px; }
+  #bProx, #bTareas { display: flex; flex-direction: column; gap: 6px; }
+  .hm-log { flex: 1; min-height: 160px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; }
+  .hm-m { max-width: 85%; padding: 9px 12px; border-radius: 16px; font-size: 13.5px; white-space: pre-wrap; line-height: 1.45; }
+  .hm-m.yo { align-self: flex-end; background: var(--indigo); color: var(--on-accent); border-bottom-right-radius: 5px; }
+  .hm-m.el { align-self: flex-start; background: var(--seg-bg); color: var(--ink); border-bottom-left-radius: 5px; }
+  .b-motor { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .b-form { display: flex; gap: 8px; }
+  .b-form input, .b-form select, .b-enc input {
+    flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px;
+    background: var(--input-bg); color: var(--ink); font-family: inherit; outline: none;
+  }
+  .b-form input:focus, .b-enc input:focus { border-color: var(--indigo); background: var(--input-focus-bg); }
+  .b-enc { display: flex; flex-direction: column; gap: 8px; }
+  .b-enc input { width: 100%; }
+  .b-enc-f { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .b-enc-f .t { font-weight: 600; }
+  .b-enc-e { font-size: 11.5px; color: var(--muted); }
+  .b-mini { align-self: flex-start; font-size: 12.5px; padding: 6px 11px; margin-top: 4px; }
+  .b-vj {
+    display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+    background: linear-gradient(135deg, var(--ev-trip-bg), var(--card) 80%); border: 1px solid var(--line); border-radius: 16px; padding: 12px;
+  }
+  .b-vj-t { display: flex; flex-direction: column; min-width: 0; }
+  .b-vj-t b { font-family: 'Hanken Grotesk', 'Inter', sans-serif; font-size: 16px; }
+  .b-vj-t small { font-size: 12px; color: var(--ev-trip-fg); font-weight: 700; }
+  .b-atj { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .b-atj button {
+    font-family: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600;
+  }
+  .b-atj button i { font-style: normal; font-size: 20px; }
+  .b-atj button:hover { border-color: var(--indigo); color: var(--indigo); }
+  .b-atj button[hidden] { display: none; }
+  @media (max-width: 1100px) {
+    .bento { grid-template-columns: repeat(2, 1fr);
+      grid-template-areas: "hoy hoy" "sem sem" "tar prox" "chat chat" "enc vj" "atj atj"; }
+  }
+  @media (max-width: 760px) {
+    .bento { grid-template-columns: 1fr; gap: 12px;
+      grid-template-areas: "hoy" "sem" "tar" "chat" "prox" "enc" "vj" "atj"; }
+    .b-card { padding: 14px; border-radius: 18px; }
+    .b-fecha { font-size: 22px; }
+    .b-num { font-size: 16px; }
+    .b-form input, .b-form select, .b-enc input { font-size: 16px; }
+    .hm-log { max-height: 300px; }
+    body.en-inicio .nav { display: none; }
+  }
+  @media (min-width: 761px) and (pointer: coarse) {
+    .b-fecha { font-size: 30px; }
+    .hm-m, .b-form input { font-size: 15px; }
+  }
   .leyenda-movil { display: none; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 11px; color: var(--muted); margin: 10px 0 0; }
   .leyenda-movil span { display: inline-flex; align-items: center; gap: 5px; }
   .leyenda-movil i { width: 14px; height: 6px; border-radius: 3px; display: inline-block; }
@@ -731,6 +834,7 @@
       <button data-v="dia">Día</button>
     </div>
     <div class="secciones vnav" id="segSecciones">
+      <button data-v="inicio"><i>✨</i>Inicio</button>
       <button data-v="resumen"><i>🏠</i>Resumen</button>
       <button data-v="viajes"><i>✈️</i>Viajes</button>
       <button data-v="cuaderno"><i>📔</i>Cuaderno</button>
@@ -791,6 +895,43 @@
     <button id="parteVoz" class="btn" type="button">🔊 Escuchar</button>
   </details>
 
+  <div id="vistaInicio" style="display:none">
+    <div class="bento">
+      <section class="b-card b-hoy" id="bHoy"></section>
+      <section class="b-card b-semana"><h2>Esta semana</h2><div id="bSemana" class="b-sem"></div></section>
+      <section class="b-card b-tareas"><h2>Tareas</h2><div id="bTareas"></div></section>
+      <section class="b-card b-prox"><h2>Próximos días</h2><div id="bProx"></div></section>
+      <section class="b-card b-chat">
+        <h2>💬 Hermes <span class="b-motor" id="hmMotor"></span></h2>
+        <div id="hmLog" class="hm-log" aria-live="polite"><div class="vacio">Pregúntale lo que quieras: «qué tengo el jueves», «apúntame llamar al banco mañana»…</div></div>
+        <form id="hmForm" class="b-form"><input id="hmIn" autocomplete="off" placeholder="Escribe a Hermes…" maxlength="2000"><button class="btn primary" id="hmBtn">Enviar</button></form>
+      </section>
+      <section class="b-card b-encargo">
+        <h2>🤖 Encargar a un agente</h2>
+        <form id="bEncForm" class="b-enc">
+          <input id="bEncTitulo" maxlength="300" placeholder="Qué tiene que hacer" autocomplete="off">
+          <div class="b-form"><select id="bEncAgente" aria-label="Agente"></select><button class="btn primary" id="bEncBtn">Encargar</button></div>
+        </form>
+        <div id="bEncMsg" class="sub"></div>
+        <div id="bEncLista"></div>
+      </section>
+      <section class="b-card b-viaje" id="bViaje"></section>
+      <section class="b-card b-atajos">
+        <h2>Ir a</h2>
+        <div class="b-atj vnav">
+          <button data-v="mes"><i>🗓️</i>Mes</button>
+          <button data-v="semana"><i>📆</i>Semana</button>
+          <button data-v="resumen"><i>🏠</i>Resumen</button>
+          <button data-v="cap"><i>🩺</i>CAP</button>
+          <button data-v="egs"><i>🏢</i>EGS</button>
+          <button data-v="contactos"><i>👤</i>Contactos</button>
+          <button data-v="anotaciones"><i>📎</i>Documentos</button>
+          <button data-v="enlaces"><i>🔗</i>Enlaces</button>
+          <button data-v="agentes" class="solo-carlos" hidden><i>🛠️</i>Agentes</button>
+        </div>
+      </section>
+    </div>
+  </div>
   <div id="vistaResumen" style="display:none"></div>
   <div id="vistaViajes" style="display:none"></div>
   <div id="vistaPodcast" style="display:none"></div>
@@ -883,7 +1024,7 @@
 
 <!-- Barra de abajo (solo móvil): lo de cada día a un toque y el resto en «Más» -->
 <nav id="tabbar" aria-label="Secciones">
-  <button type="button" data-tab="resumen"><i>🏠</i><span>Resumen</span></button>
+  <button type="button" data-tab="inicio"><i>✨</i><span>Inicio</span></button>
   <button type="button" data-tab="cal"><i>📅</i><span>Calendario</span></button>
   <button type="button" data-tab="viajes"><i>✈️</i><span>Viajes</span></button>
   <button type="button" data-tab="mas"><i>☰</i><span>Más</span></button>
@@ -894,6 +1035,7 @@
   <div class="caja">
     <h3 style="text-transform:none">Secciones</h3>
     <div class="mas-grid vnav" id="masGrid">
+      <button data-v="inicio"><i>✨</i>Inicio</button>
       <button data-v="resumen"><i>🏠</i>Resumen</button>
       <button data-v="mes"><i>🗓️</i>Mes</button>
       <button data-v="semana"><i>📆</i>Semana</button>
@@ -1260,6 +1402,11 @@ if (MISMO_DOMINIO && !localStorage.getItem('fh_cal_resumen')) { localStorage.set
 if (MISMO_DOMINIO && new URLSearchParams(location.search).get('vista') === 'resumen') modo = 'resumen';
 // Enlaces directos: calendario.html?vista=podcast, viajes, cap, proyectos, contactos, anotaciones, enlaces o agentes
 if (['podcast', 'viajes', 'cap', 'proyectos', 'contactos', 'anotaciones', 'enlaces', 'agentes'].includes(new URLSearchParams(location.search).get('vista'))) modo = new URLSearchParams(location.search).get('vista');
+// Portada bento («Inicio»): calendario.win abre siempre en ella; aquí, la primera vez después de publicarla.
+const EN_CALWIN = /(^|\.)calendario\.win$/.test(location.hostname);
+if (!localStorage.getItem('fh_cal_inicio')) { localStorage.setItem('fh_cal_inicio', '1'); modo = 'inicio'; }
+if (EN_CALWIN && !new URLSearchParams(location.search).get('vista')) modo = 'inicio';
+if (new URLSearchParams(location.search).get('vista') === 'inicio') modo = 'inicio';
 // calendario.html?vista=agentes&ver=resultados abre la vista Agentes en su pestaña interna «Resultados agentes».
 const VER_AGENTES = new URLSearchParams(location.search).get('ver') === 'resultados' ? '?ver=resultados' : '';
 
@@ -1269,6 +1416,10 @@ function rango() {
     const start = new Date(first); start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
     const end = new Date(start); end.setDate(start.getDate() + 42);
     return { start, end, dias: 42 };
+  }
+  if (modo === 'inicio') { // hoy y los 7 días siguientes, sea cual sea el cursor
+    const start = new Date(HOY), end = new Date(HOY); end.setDate(end.getDate() + 8);
+    return { start, end, dias: 8 };
   }
   if (modo === 'semana') {
     const start = new Date(cursor); start.setDate(cursor.getDate() - ((cursor.getDay() + 6) % 7)); // lunes
@@ -1282,6 +1433,7 @@ function rango() {
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function tituloRango() {
+  if (modo === 'inicio') return cap(fmt(HOY, { weekday: 'long', day: 'numeric', month: 'long' }));
   if (modo === 'resumen') return 'Resumen de hoy';
   if (modo === 'viajes') return 'Viajes';
   if (modo === 'cuaderno') return 'Cuaderno de viaje';
@@ -1328,7 +1480,7 @@ const GRUPO_VIAJES = ['viajes', 'cuaderno', 'vuelos'];
 function pintaNav() {
   document.querySelectorAll('.vnav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === modo));
   document.querySelectorAll('.solo-carlos').forEach(b => { b.hidden = uid !== UID_CARLOS; });
-  const tab = VISTAS_CAL.includes(modo) ? 'cal' : modo === 'resumen' ? 'resumen' : GRUPO_VIAJES.includes(modo) ? 'viajes' : 'mas';
+  const tab = VISTAS_CAL.includes(modo) ? 'cal' : modo === 'inicio' ? 'inicio' : GRUPO_VIAJES.includes(modo) ? 'viajes' : 'mas';
   document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.body.classList.toggle('en-cal', VISTAS_CAL.includes(modo));
   const m = $('marcaDia'); if (m) m.textContent = HOY.getDate();
@@ -1342,11 +1494,14 @@ async function render() {
   traePestana();
   $('rangoTitulo').textContent = tituloRango();
   const { start, end } = rango();
-  await Promise.all([cargarDatos(ymd(start), ymd(end)), cargarPlanes(), cargarViajes(), modo === 'podcast' ? cargarPodcasts() : null]);
+  await Promise.all([cargarDatos(ymd(start), ymd(end)), cargarPlanes(), cargarViajes(), modo === 'podcast' ? cargarPodcasts() : null, modo === 'inicio' ? cargaEncargosB() : null]);
   pintaPlanesBtn();
   document.body.classList.toggle('en-resumen', esIncrustada());
   document.body.classList.toggle('en-viajes', modo === 'viajes');
   document.body.classList.toggle('en-podcast', modo === 'podcast');
+  document.body.classList.toggle('en-inicio', modo === 'inicio');
+  $('vistaInicio').style.display = modo === 'inicio' ? '' : 'none';
+  if (modo === 'inicio') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; $('vistaResumen').style.display = 'none'; $('vistaViajes').style.display = 'none'; $('vistaPodcast').style.display = 'none'; pintaInicio(); pintaParte(); $('estado').style.display = uid ? 'none' : 'block'; $('estado').textContent = uid ? '' : 'Sin sesión: se ven los turnos, pero no tus eventos ni tareas de FileHub.'; return; }
   $('vistaResumen').style.display = esIncrustada() ? '' : 'none';
   $('vistaViajes').style.display = modo === 'viajes' ? '' : 'none';
   $('vistaPodcast').style.display = modo === 'podcast' ? '' : 'none';
@@ -2248,6 +2403,196 @@ $('encEnviar').onclick = async () => {
   marcaEncargados();
 };
 
+// ── Portada bento («Inicio») ──────────────────────────────────────────────
+// Casillas con lo de hoy, la semana, tareas, lo próximo, Hermes, encargos a los
+// agentes, el próximo viaje y atajos. El esqueleto es fijo (HTML); aquí solo se
+// rellenan las casillas, así lo que escribes en el chat no se borra al repintar.
+const DOW_LARGO = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+function filaEvB(e) {
+  const s = estiloEv(e), h = horaDe(e);
+  return `<div class="fila-ev" style="background:${s.bg};color:${s.fg}"><span class="hora">${h || '—'}</span>${badgeQuien(e)}<span class="t">${esc(e.title)}</span></div>`;
+}
+function pintaInicio() {
+  const h = new Date().getHours();
+  const saludo = h < 7 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches';
+  const tHoy = filtro === 'montse' ? null : turnoVisible(HOY);
+  const evHoy = evDelDia(HOY_S);
+  const vjHoy = viajesDelDia(HOY_S);
+  $('bHoy').innerHTML = `
+    <div class="b-hoy-cab">
+      <div><div class="b-saludo">${saludo}${uid === UID_CARLOS ? ', Carlos' : uid === UID_MONTSE ? ', Montse' : ''}</div>
+      <div class="b-fecha">${cap(fmt(HOY, { weekday: 'long' }))} <b>${HOY.getDate()}</b> ${fmt(HOY, { month: 'long' })}</div></div>
+      <button class="btn primary b-add" type="button" data-badd="${HOY_S}">＋ Añadir</button>
+    </div>
+    <div class="b-turnos">${turnoEsTarde(tHoy) ? turnoChip(EGSTEK) : ''}${tHoy ? turnoChip(tHoy) : vjHoy.length ? '' : '<span class="vacio">Sin turno en el centro</span>'}</div>
+    ${vjHoy.map(v => `<div class="fila-ev viaje" data-bviaje="${esc(v.id)}"><span class="hora">${esc(v.emoji || '✈️')}</span><span class="t">${esc(v.titulo)} · ${esc(estadoViaje(v).txt)}</span></div>`).join('')}
+    <div class="b-lista">${uid ? (evHoy.length ? evHoy.map(filaEvB).join('') : '<div class="vacio">Hoy no tienes nada apuntado.</div>') : '<div class="vacio">Inicia sesión para ver tus eventos.</div>'}</div>`;
+
+  let sem = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(HOY); d.setDate(d.getDate() + i);
+    const f = ymd(d), t = filtro === 'montse' ? null : turnoVisible(d), n = evDelDia(f).length;
+    const barras = [turnoEsTarde(t) ? EGSTEK : null, t].filter(Boolean)
+      .map(x => `<i style="background:${x.bg}" title="${esc(x.label)}"></i>`).join('');
+    sem += `<button type="button" class="b-dia${i === 0 ? ' hoy' : ''}" data-bdia="${f}" title="${DOW_LARGO[(d.getDay() + 6) % 7]} ${d.getDate()}">
+      <span class="b-dow">${DOWS[(d.getDay() + 6) % 7]}</span><span class="b-num">${d.getDate()}</span>
+      <span class="b-bar">${barras || '<i class="libre"></i>'}</span><span class="b-n">${n ? n + ' ev.' : ''}</span></button>`;
+  }
+  $('bSemana').innerHTML = sem;
+
+  const pend = taDelDia(HOY_S).filter(t => !t.completed);
+  $('bTareas').innerHTML = !uid ? '<div class="vacio">Inicia sesión para verlas.</div>'
+    : (pend.length ? pend.map(t => filaTarea(t)).join('') : '<div class="vacio">Nada pendiente para hoy. 🎉</div>')
+      + (atrasadas.length ? `<div class="sec-t atrasada" style="margin-top:10px">Atrasadas (${atrasadas.length})</div>${atrasadas.slice(0, 3).map(t => filaTarea(t, true)).join('')}` : '')
+      + (sinFecha.length ? `<div class="sec-t" style="margin-top:10px">Sin fecha</div>${sinFecha.slice(0, 3).map(t => filaTarea(t)).join('')}` : '');
+
+  const prox = eventos.filter(e => (e.start_date || '').slice(0, 10) > HOY_S && pasaFiltro(e)).slice(0, 7);
+  $('bProx').innerHTML = !uid ? '<div class="vacio">Inicia sesión para verlos.</div>'
+    : prox.length ? prox.map(e => {
+      const d = new Date(e.start_date.slice(0, 10) + 'T00:00:00');
+      return `<div class="b-prox-f"><span class="b-prox-d">${DOWS[(d.getDay() + 6) % 7]} ${d.getDate()}</span>${filaEvB(e)}</div>`;
+    }).join('') : '<div class="vacio">Nada en los próximos 7 días.</div>';
+
+  const vj = viajes.filter(pasaFiltro).filter(v => estadoViaje(v).tipo !== 'pasado')
+    .sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio))[0];
+  $('bViaje').innerHTML = vj
+    ? `<h2>✈️ Próximo viaje</h2><button type="button" class="b-vj" data-bviaje="${esc(vj.id)}">
+        <span class="vj-emoji">${esc(vj.emoji || '✈️')}</span>
+        <span class="b-vj-t"><b>${esc(vj.titulo)}</b><small>${esc(estadoViaje(vj).txt)}</small></span></button>
+       <button class="btn b-mini" type="button" data-v-ir="viajes">Todos los viajes ›</button>`
+    : `<h2>✈️ Viajes</h2><div class="vacio">No hay viajes por delante.</div><button class="btn b-mini" type="button" data-v-ir="viajes">Abrir Viajes ›</button>`;
+
+  pintaEncargosB();
+  $('hmMotor').textContent = hmMotor;
+}
+document.getElementById('vistaInicio').addEventListener('click', e => {
+  const add = e.target.closest('[data-badd]'); if (add) { abrePanel(add.dataset.badd); return; }
+  const dia = e.target.closest('[data-bdia]');
+  if (dia) { cursor = new Date(dia.dataset.bdia + 'T00:00:00'); cambiaModo('dia'); return; }
+  const vj = e.target.closest('[data-bviaje]'); if (vj) { abreViaje(vj.dataset.bviaje); return; }
+  const ir = e.target.closest('[data-v-ir]'); if (ir) cambiaModo(ir.dataset.vIr);
+});
+
+// Encargos desde la portada: misma tabla que la vista Agentes (el PC los recoge cada 2 min).
+$('bEncAgente').innerHTML = AGENTES.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
+let encargosB = [];
+async function cargaEncargosB() {
+  if (uid !== UID_CARLOS) { encargosB = []; return; }
+  const { data } = await sb.from('agente_encargos').select('id,agente,titulo,estado,created_at')
+    .order('created_at', { ascending: false }).limit(4);
+  encargosB = data || [];
+}
+function pintaEncargosB() {
+  const caja = document.querySelector('.b-encargo');
+  if (caja) caja.hidden = uid !== UID_CARLOS; // los agentes solo los dirige Carlos
+  const EST = { pendiente: '⏳ en cola', lanzado: '🚀 lanzado', error: '⚠️ error' };
+  $('bEncLista').innerHTML = encargosB.length
+    ? `<div class="sec-t" style="margin-top:10px">Últimos encargos</div>${encargosB.map(x =>
+      `<div class="b-enc-f"><span class="t">${esc(x.titulo)}</span><span class="b-enc-e">${esc(nombreAgente(x.agente))} · ${EST[x.estado] || esc(x.estado)}</span></div>`).join('')}
+      <button class="btn b-mini" type="button" data-v-ir="agentes">Ver resultados ›</button>`
+    : '';
+}
+$('bEncForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const titulo = $('bEncTitulo').value.trim();
+  if (!titulo) { $('bEncTitulo').focus(); return; }
+  const agente = $('bEncAgente').value;
+  $('bEncBtn').disabled = true;
+  const { error } = await conReintento(() => sb.from('agente_encargos').insert({ agente, titulo, detalle: 'Desde la portada del calendario', origen: null }));
+  $('bEncBtn').disabled = false;
+  if (error) { $('bEncMsg').textContent = '⚠️ No se pudo encargar: ' + msgFallo(error); return; }
+  $('bEncTitulo').value = '';
+  $('bEncMsg').textContent = `🤖 Encargado a ${nombreAgente(agente)}. El PC lo lanza en un par de minutos.`;
+  await cargaEncargosB(); pintaEncargosB();
+});
+
+// Chat con Hermes. Primero el Hermes del NucBox (por el Funnel, con la clave que guardaste en
+// FileHub → Ajustes → IA Local, que viaja en user_settings); si no contesta en 10 s, el asistente
+// en la nube (función «agente»), que funciona desde cualquier red y también apunta tareas y eventos.
+const chatB = [];
+let hmMotor = '', hmCfg;
+async function configHermes() {
+  if (hmCfg !== undefined) return hmCfg;
+  hmCfg = null;
+  if (!uid) return hmCfg;
+  const { data } = await sb.from('user_settings').select('minipc_config').eq('user_id', uid).maybeSingle();
+  const c = data?.minipc_config || {};
+  const base = String(c.tasksBaseUrl || '').replace(/\/$/, '');
+  if (base && c.cfAccessClientSecret) hmCfg = { base, secret: c.cfAccessClientSecret, id: c.cfAccessClientId || '' };
+  return hmCfg;
+}
+async function hermesNucbox(onDelta) {
+  const cfg = await configHermes();
+  if (!cfg) throw new Error('sin NucBox');
+  const ctrl = new AbortController();
+  let reloj = setTimeout(() => ctrl.abort(), 10000); // si no responde en 10 s, a la nube
+  const headers = { 'Content-Type': 'application/json', 'CF-Access-Client-Secret': cfg.secret };
+  if (cfg.id) headers['CF-Access-Client-Id'] = cfg.id;
+  try {
+    const r = await fetch(`${cfg.base}/hermes/chat`, {
+      method: 'POST', headers, signal: ctrl.signal,
+      body: JSON.stringify({ messages: chatB.slice(-12), stream: true, mode: 'chat', options: { num_predict: 700 } }),
+    });
+    if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    let buf = '', acc = '';
+    const linea = raw => { const l = raw.trim(); if (!l) return; try { const j = JSON.parse(l); if (j.delta) acc += j.delta; if (j.reply) acc = String(j.reply); if (j.error) throw new Error(j.error); onDelta(acc); } catch (er) { if (er.message && !/JSON/.test(er.message)) throw er; } };
+    for (;;) {
+      clearTimeout(reloj); reloj = setTimeout(() => ctrl.abort(), 120000); // con el modelo ya hablando, 2 min de silencio
+      const { done, value } = await rd.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const ls = buf.split('\n'); buf = ls.pop() || '';
+      ls.forEach(linea);
+    }
+    linea(buf);
+    if (!acc.trim()) throw new Error('respuesta vacía');
+    return acc;
+  } finally { clearTimeout(reloj); }
+}
+async function asistenteNube(txt) {
+  const pide = () => sb.functions.invoke('agente', { body: { text: txt } });
+  let { data, error } = await pide();
+  if (error && /401|unauthor/i.test(error.message || '')) {
+    try { await sb.auth.refreshSession(); } catch { /* */ }
+    ({ data, error } = await pide());
+  }
+  if (error || data?.error) throw new Error(data?.error || error?.message || 'sin respuesta');
+  const acc = Array.isArray(data?.acciones) && data.acciones.length ? '\n' + data.acciones.join(' ') : '';
+  return { texto: (data?.speech || 'Hecho.') + acc, cambio: !!acc };
+}
+function pintaChat() {
+  const log = $('hmLog');
+  if (!chatB.length) return;
+  log.innerHTML = chatB.map(m => `<div class="hm-m ${m.role === 'user' ? 'yo' : 'el'}">${esc(m.content || '…')}</div>`).join('');
+  log.scrollTop = log.scrollHeight;
+}
+$('hmForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const txt = $('hmIn').value.trim();
+  if (!txt) return;
+  if (!uid) { $('hmLog').innerHTML = '<div class="vacio">Inicia sesión para hablar con Hermes.</div>'; return; }
+  $('hmIn').value = ''; $('hmBtn').disabled = true;
+  chatB.push({ role: 'user', content: txt });
+  const resp = { role: 'assistant', content: '…' };
+  chatB.push(resp); pintaChat();
+  try {
+    try {
+      resp.content = await hermesNucbox(acc => { resp.content = acc; pintaChat(); });
+      hmMotor = '· NucBox';
+    } catch {
+      const r = await asistenteNube(txt);
+      resp.content = r.texto; hmMotor = '· nube';
+      if (r.cambio) render();
+    }
+  } catch (er) {
+    resp.content = '⚠️ ' + (er.message || 'sin respuesta');
+  }
+  $('hmMotor').textContent = hmMotor;
+  $('hmBtn').disabled = false;
+  pintaChat();
+});
+
 // ── Interacción global (eventos, tareas, panel) ───────────────────────────
 let diaPanel = null, tipoPanel = 'ev';
 function abrePanel(fecha) {
@@ -2425,7 +2770,7 @@ $('masHoja').addEventListener('click', e => { if (e.target === $('masHoja')) $('
   }
 })();
 function mueve(dir) {
-  if (esIncrustada() || modo === 'viajes' || modo === 'podcast') return; // sin días que pasar
+  if (esIncrustada() || modo === 'viajes' || modo === 'podcast' || modo === 'inicio') return; // sin días que pasar
   if (modo === 'mes') cursor = new Date(cursor.getFullYear(), cursor.getMonth() + dir, 1);
   else { cursor = new Date(cursor); cursor.setDate(cursor.getDate() + dir * (modo === 'semana' ? 7 : modo === 'tres' ? 3 : 1)); }
   render();
