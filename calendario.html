@@ -27,6 +27,8 @@
     if (/access_token=|error_description=/.test(location.hash)) location.replace('https://calendario.win/' + location.hash);
     else location.replace('https://calendario.win/');
   })();
+  // ?solo=1: incrustada en la tablet (tablet.html → «Tareas y proyectos»), sin cabecera ni barras.
+  if (new URLSearchParams(location.search).get('solo') === '1') document.documentElement.classList.add('incrustada');
   // Tema: 'auto' (sistema) | 'light' | 'dark'. Se aplica antes de pintar para no
   // ver un fogonazo blanco al abrir en oscuro.
   (function () {
@@ -316,6 +318,88 @@
   body.en-podcast #parteCard, body.en-podcast #ultimasCard, body.en-podcast #notasCard, body.en-podcast .leyenda,
   body.en-podcast #prev, body.en-podcast #next, body.en-podcast #hoyBtn { display: none !important; }
   #vistaPodcast { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  /* ── Cronograma y «Tareas y proyectos»: las tarjetas del tablero de proyectos por día o por proyecto ──
+     Aspecto de la app Hogar (choza.app): tarjetas blancas muy redondeadas, filas grandes con una barra de
+     color, títulos de sección en mayúsculas pequeñas, botones cómodos para el dedo y azul como acento. */
+  body.en-crono #parteCard, body.en-crono #ultimasCard, body.en-crono #notasCard, body.en-crono .leyenda,
+  body.en-crono #prev, body.en-crono #next, body.en-crono #hoyBtn, body.en-crono .fab { display: none !important; }
+  #vistaCrono {
+    --az: #2563eb; --az-suave: #eff6ff; --az-fg: #1d4ed8; --ok: #059669;
+    max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  html[data-tema="dark"] #vistaCrono { --az: #3b82f6; --az-suave: #1e3a8a55; --az-fg: #93c5fd; --ok: #10b981; }
+  .cr-cab { background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 1px 2px rgba(15,23,42,.05); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .cr-cab h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
+  .cr-prog { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .cr-prog b { color: var(--ink); }
+  .cr-barra { display: block; flex: 1; height: 8px; border-radius: 999px; background: var(--seg-bg); overflow: hidden; }
+  .cr-barra i { display: block; height: 100%; border-radius: 999px; background: var(--ok); }
+  .cr-seg { display: flex; background: var(--seg-bg); border-radius: 16px; padding: 4px; gap: 2px; }
+  .cr-seg button { flex: 1; min-height: 48px; border: 0; background: transparent; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; padding: 0 8px; }
+  .cr-seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,.14); }
+  .cr-ctl { display: flex; align-items: center; gap: 8px; }
+  .cr-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; padding: 1px; }
+  .cr-chips::-webkit-scrollbar { display: none; }
+  .cr-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 0 14px; cursor: pointer; }
+  .cr-chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--az)); flex: none; }
+  .cr-chip small { font-weight: 500; font-size: 13px; opacity: .75; }
+  .cr-chip.on { color: var(--az-fg); background: var(--az-suave); border-color: var(--az); }
+  .cr-ver { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--muted); font-weight: 600; cursor: pointer; }
+  .cr-ver input { width: 20px; height: 20px; accent-color: var(--az); }
+  .cr-h { margin: 10px 6px 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .cr-etq { font-size: 11px; letter-spacing: .04em; color: #fff; background: var(--az); border-radius: 999px; padding: 2px 9px; }
+  .cr-n { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 600; text-align: right; }
+  .cr-caja { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 1px 2px rgba(15,23,42,.05); overflow: hidden; }
+  .cr-it { display: flex; gap: 12px; padding: 14px 12px; border-top: 1px solid var(--line); }
+  .cr-it:first-child { border-top: 0; }
+  .cr-bar { width: 6px; flex: none; align-self: stretch; border-radius: 999px; background: var(--c, var(--az)); }
+  .cr-hora { width: 52px; flex: none; padding-top: 2px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .cr-hora span { display: block; font-size: 13px; font-weight: 500; color: var(--soft); }
+  .cr-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .cr-tit { font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .cr-it.hecha .cr-tit { text-decoration: line-through; color: var(--soft); font-weight: 600; }
+  .cr-it.hecha .cr-bar { opacity: .35; }
+  .cr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--muted); }
+  .cr-meta b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cr-prio { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; }
+  .cr-prio.p-urgent { background: var(--ev-guardia-bg); color: var(--ev-guardia-fg); }
+  .cr-prio.p-high { background: var(--ev-work-bg); color: var(--ev-work-fg); }
+  .cr-check { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--seg-bg); color: var(--soft); font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; display: grid; place-items: center; font-family: inherit; }
+  .cr-check[aria-pressed="true"] { background: var(--ok); color: #fff; }
+  .cr-det summary { display: flex; align-items: center; min-height: 40px; cursor: pointer; color: var(--az-fg); font-weight: 600; font-size: 14px; list-style: none; }
+  .cr-det summary::-webkit-details-marker { display: none; }
+  .cr-det summary::after { content: '▾'; margin-left: 6px; }
+  .cr-det[open] summary::after { content: '▴'; }
+  .cr-det ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
+  .cr-det p { margin-top: 8px; font-size: 14.5px; line-height: 1.45; color: var(--muted); }
+  .cr-det p.res { color: var(--ink); background: var(--az-suave); border-radius: 16px; padding: 10px 12px; font-weight: 600; }
+  .cr-proy { display: flex; align-items: center; gap: 12px; margin: 12px 4px 0; }
+  .cr-ico { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--c, var(--az)); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+  .cr-proy h3 { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .cr-proy small { display: block; font-size: 14px; color: var(--muted); }
+  .cr-proy > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .cr-plegado > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; list-style: none; background: var(--aviso-bg); color: var(--aviso-fg); border-radius: 16px; padding: 0 16px; font-weight: 600; font-size: 15px; }
+  .cr-plegado.gris > summary { background: var(--seg-bg); color: var(--muted); }
+  .cr-plegado > summary::-webkit-details-marker { display: none; }
+  .cr-plegado > summary::after { content: '▾'; margin-left: auto; }
+  .cr-plegado[open] > summary::after { content: '▴'; }
+  .cr-plegado[open] > summary { margin-bottom: 10px; }
+  .cr-vacio { border: 2px dashed var(--line-hover); border-radius: 16px; padding: 28px 16px; text-align: center; color: var(--muted); font-size: 15px; }
+  .cr-pie { display: flex; justify-content: center; padding: 6px 0 10px; }
+  .cr-pie .btn { min-height: 48px; border-radius: 16px; font-size: 15px; padding: 0 18px; }
+  .b-crono .cr-mini { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .b-crono h2 + .cr-mini, .b-crono .sub + .cr-mini { border-top: none; }
+  .b-crono .sub { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .b-crono .cr-mini i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--indigo)); flex: none; }
+  .b-crono .cr-mini b { font-variant-numeric: tabular-nums; min-width: 40px; font-size: 12.5px; }
+  .b-crono .cr-mini span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 420px) { .cr-it { gap: 10px; padding: 14px 10px; } .cr-hora { width: 46px; } .cr-cab h2 { font-size: 24px; } }
+  /* Incrustada en la tablet (tablet.html → «Tareas y proyectos», ?solo=1): solo el apartado, sin cabecera ni barras. */
+  html.incrustada body { background: transparent; padding: 2px; }
+  html.incrustada header, html.incrustada nav.vistas, html.incrustada #tabbar, html.incrustada .leyenda, html.incrustada .fab,
+  html.incrustada #avisoRevision, html.incrustada .panelcard, html.incrustada .cr-pie, html.incrustada footer { display: none !important; }
+  html.incrustada #vistaCrono { max-width: 980px; }
   .pod-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
   .pod-card.prox { border-color: var(--ev-trip-fg); background: linear-gradient(135deg, var(--ev-trip-bg), var(--card) 70%); }
   .pod-cab { display: flex; align-items: flex-start; gap: 12px; }
@@ -720,7 +804,7 @@
   @media (max-width: 760px) {
     .bento { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
     .b-col, .b-c3 { display: contents; }
-    .b-hoy { order: 1; } .b-semana { order: 2; } .b-tareas { order: 3; } .b-prox { order: 4; }
+    .b-hoy, .b-crono { order: 1; } .b-semana { order: 2; } .b-tareas { order: 3; } .b-prox { order: 4; }
     .b-chat { order: 5; } .b-viaje { order: 6; } .b-encargo { order: 7; } .b-atajos { order: 8; }
     .b-card { padding: 14px; border-radius: 18px; }
     .b-fecha { font-size: 22px; }
@@ -849,6 +933,8 @@
     </div>
     <div class="secciones vnav" id="segSecciones">
       <button data-v="inicio"><i>✨</i>Inicio</button>
+      <button data-v="crono"><i>🧭</i>Cronograma</button>
+      <button data-v="tareas"><i>🗂️</i>Tareas y proyectos</button>
       <button data-v="resumen"><i>🏠</i>Resumen</button>
       <button data-v="viajes"><i>✈️</i>Viajes</button>
       <button data-v="cuaderno"><i>📔</i>Cuaderno</button>
@@ -915,6 +1001,7 @@
     <div class="bento">
       <div class="b-col b-c1">
       <section class="b-card b-hoy" id="bHoy"></section>
+      <section class="b-card b-crono" id="bCrono" hidden></section>
       <section class="b-card b-chat">
         <h2>💬 Hermes <span class="b-motor" id="hmMotor"></span></h2>
         <div id="hmLog" class="hm-log" aria-live="polite"><div class="vacio">Pregúntale lo que quieras: «qué tengo el jueves», «apúntame llamar al banco mañana»…</div></div>
@@ -940,6 +1027,8 @@
       <section class="b-card b-atajos">
         <h2>Ir a</h2>
         <div class="b-atj vnav">
+          <button data-v="crono"><i>🧭</i>Cronograma</button>
+          <button data-v="tareas"><i>🗂️</i>Tareas</button>
           <button data-v="mes"><i>🗓️</i>Mes</button>
           <button data-v="semana"><i>📆</i>Semana</button>
           <button data-v="resumen"><i>🏠</i>Resumen</button>
@@ -957,6 +1046,7 @@
   <div id="vistaResumen" style="display:none"></div>
   <div id="vistaViajes" style="display:none"></div>
   <div id="vistaPodcast" style="display:none"></div>
+  <div id="vistaCrono" style="display:none"></div>
 
   <div id="vistaMes">
     <!-- Un ÚNICO grid: los días de la semana (L–D) son las 7 primeras celdas,
@@ -1048,6 +1138,7 @@
 <nav id="tabbar" aria-label="Secciones">
   <button type="button" data-tab="inicio"><i>✨</i><span>Inicio</span></button>
   <button type="button" data-tab="cal"><i>📅</i><span>Calendario</span></button>
+  <button type="button" data-tab="crono"><i>🧭</i><span>Cronograma</span></button>
   <button type="button" data-tab="viajes"><i>✈️</i><span>Viajes</span></button>
   <button type="button" data-tab="mas"><i>☰</i><span>Más</span></button>
 </nav>
@@ -1058,6 +1149,8 @@
     <h3 style="text-transform:none">Secciones</h3>
     <div class="mas-grid vnav" id="masGrid">
       <button data-v="inicio"><i>✨</i>Inicio</button>
+      <button data-v="crono"><i>🧭</i>Cronograma</button>
+      <button data-v="tareas"><i>🗂️</i>Tareas y proyectos</button>
       <button data-v="resumen"><i>🏠</i>Resumen</button>
       <button data-v="mes"><i>🗓️</i>Mes</button>
       <button data-v="semana"><i>📆</i>Semana</button>
@@ -1422,13 +1515,16 @@ const esIncrustada = () => Object.prototype.hasOwnProperty.call(INCRUSTADAS, mod
 if (MISMO_DOMINIO && !localStorage.getItem('fh_cal_resumen')) { localStorage.setItem('fh_cal_resumen', '1'); modo = 'resumen'; }
 // El botón «← Resumen» del panel de casa vuelve aquí con ?vista=resumen, sea cual sea la última vista elegida.
 if (MISMO_DOMINIO && new URLSearchParams(location.search).get('vista') === 'resumen') modo = 'resumen';
-// Enlaces directos: calendario.html?vista=podcast, viajes, cap, proyectos, contactos, anotaciones, enlaces o agentes
-if (['podcast', 'viajes', 'cap', 'proyectos', 'contactos', 'anotaciones', 'enlaces', 'agentes'].includes(new URLSearchParams(location.search).get('vista'))) modo = new URLSearchParams(location.search).get('vista');
+// Enlaces directos: calendario.html?vista=crono, tareas, podcast, viajes, cap, proyectos, contactos, anotaciones, enlaces o agentes
+if (['crono', 'tareas', 'podcast', 'viajes', 'cap', 'proyectos', 'contactos', 'anotaciones', 'enlaces', 'agentes'].includes(new URLSearchParams(location.search).get('vista'))) modo = new URLSearchParams(location.search).get('vista');
 // Portada bento («Inicio»): calendario.win abre siempre en ella; aquí, la primera vez después de publicarla.
 const EN_CALWIN = /(^|\.)calendario\.win$/.test(location.hostname);
 if (!localStorage.getItem('fh_cal_inicio')) { localStorage.setItem('fh_cal_inicio', '1'); modo = 'inicio'; }
 if (EN_CALWIN && !new URLSearchParams(location.search).get('vista')) modo = 'inicio';
 if (new URLSearchParams(location.search).get('vista') === 'inicio') modo = 'inicio';
+// Incrustada en la tablet solo existe el apartado de tareas: nunca abre la portada ni recuerda otra vista.
+const INCRUSTADA = document.documentElement.classList.contains('incrustada');
+if (INCRUSTADA) modo = new URLSearchParams(location.search).get('vista') === 'crono' ? 'crono' : 'tareas';
 // calendario.html?vista=agentes&ver=resultados abre la vista Agentes en su pestaña interna «Resultados agentes».
 const VER_AGENTES = new URLSearchParams(location.search).get('ver') === 'resultados' ? '?ver=resultados' : '';
 
@@ -1468,6 +1564,8 @@ function tituloRango() {
   if (modo === 'enlaces') return 'Enlaces';
   if (modo === 'agentes') return 'Agentes';
   if (modo === 'podcast') return 'Podcast';
+  if (modo === 'crono') return 'Cronograma';
+  if (modo === 'tareas') return 'Tareas y proyectos';
   if (modo === 'mes') return cap(fmt(cursor, { month: 'long', year: 'numeric' }));
   if (modo === 'dia') return cap(fmt(cursor, { weekday: 'long', day: 'numeric', month: 'long' }));
   if (modo === 'semana') {
@@ -1502,7 +1600,7 @@ const GRUPO_VIAJES = ['viajes', 'cuaderno', 'vuelos'];
 function pintaNav() {
   document.querySelectorAll('.vnav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === modo));
   document.querySelectorAll('.solo-carlos').forEach(b => { b.hidden = uid !== UID_CARLOS; });
-  const tab = VISTAS_CAL.includes(modo) ? 'cal' : modo === 'inicio' ? 'inicio' : GRUPO_VIAJES.includes(modo) ? 'viajes' : 'mas';
+  const tab = VISTAS_CAL.includes(modo) ? 'cal' : modo === 'inicio' ? 'inicio' : esCrono() ? 'crono' : GRUPO_VIAJES.includes(modo) ? 'viajes' : 'mas';
   document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.body.classList.toggle('en-cal', VISTAS_CAL.includes(modo));
   const m = $('marcaDia'); if (m) m.textContent = HOY.getDate();
@@ -1516,20 +1614,23 @@ async function render() {
   traePestana();
   $('rangoTitulo').textContent = tituloRango();
   const { start, end } = rango();
-  await Promise.all([cargarDatos(ymd(start), ymd(end)), cargarPlanes(), cargarViajes(), modo === 'podcast' ? cargarPodcasts() : null, modo === 'inicio' ? cargaEncargosB() : null]);
+  await Promise.all([cargarDatos(ymd(start), ymd(end)), cargarPlanes(), cargarViajes(), modo === 'podcast' ? cargarPodcasts() : null, modo === 'inicio' ? cargaEncargosB() : null, esCrono() || modo === 'inicio' ? cargarCrono() : null]);
   pintaPlanesBtn();
   document.body.classList.toggle('en-resumen', esIncrustada());
   document.body.classList.toggle('en-viajes', modo === 'viajes');
   document.body.classList.toggle('en-podcast', modo === 'podcast');
+  document.body.classList.toggle('en-crono', esCrono());
+  $('vistaCrono').style.display = esCrono() ? '' : 'none';
   document.body.classList.toggle('en-inicio', modo === 'inicio');
   $('vistaInicio').style.display = modo === 'inicio' ? '' : 'none';
-  if (modo === 'inicio') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; $('vistaResumen').style.display = 'none'; $('vistaViajes').style.display = 'none'; $('vistaPodcast').style.display = 'none'; pintaInicio(); pintaParte(); $('estado').style.display = uid ? 'none' : 'block'; $('estado').textContent = uid ? '' : 'Sin sesión: se ven los turnos, pero no tus eventos ni tareas de FileHub.'; return; }
+  if (modo === 'inicio') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; $('vistaResumen').style.display = 'none'; $('vistaViajes').style.display = 'none'; $('vistaPodcast').style.display = 'none'; pintaInicio(); pintaCronoInicio(); pintaParte(); $('estado').style.display = uid ? 'none' : 'block'; $('estado').textContent = uid ? '' : 'Sin sesión: se ven los turnos, pero no tus eventos ni tareas de FileHub.'; return; }
   $('vistaResumen').style.display = esIncrustada() ? '' : 'none';
   $('vistaViajes').style.display = modo === 'viajes' ? '' : 'none';
   $('vistaPodcast').style.display = modo === 'podcast' ? '' : 'none';
   if (esIncrustada()) { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; pintaResumen(); }
   else if (modo === 'viajes') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; pintaViajes(); }
   else if (modo === 'podcast') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; pintaPodcast(); }
+  else if (esCrono()) { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; pintaCrono(); }
   else if (modo === 'mes') { $('vistaMes').style.display = ''; $('cols').style.display = 'none'; renderMes(start); }
   else { $('vistaMes').style.display = 'none'; $('cols').style.display = 'grid'; renderCols(); }
   pintaUltimas();
@@ -2747,9 +2848,194 @@ $('fGuardar').onclick = async () => {
 };
 
 // ── Navegación ────────────────────────────────────────────────────────────
+// ── Cronograma y «Tareas y proyectos» ──────────────────────────────────────
+// Las tarjetas del tablero de proyectos (board_projects / board_issues: Proyectos → Tablero en la
+// webapp) puestas en el tiempo. «Cronograma» (modo crono) las ordena por día, con su hora; «Tareas y
+// proyectos» (modo tareas) las agrupa por proyecto y etiqueta, y añade las tareas sueltas de FileHub.
+// La hora de una tarjeta sale del evento del calendario cuyo id es «crono_<id de la tarjeta>», si
+// existe. Marcar una como hecha la pasa a «done» en el tablero. Las RLS del tablero son propias.
+let crono = { proyectos: [], tarjetas: [], horas: {}, sueltas: [] };
+let cronoProy = localStorage.getItem('fh_crono_proy') || '';
+let cronoHechas = false;
+const cronoAntes = {};            // estado que tenía una tarjeta antes de marcarla hecha
+const cronoRecien = new Set();    // marcadas en esta visita: siguen a la vista aunque «Ver hechas» esté apagado
+const cronoDet = {};              // detalles que el usuario ha abierto o cerrado a mano
+const PRIO_CR = { urgent: 'Urgente', high: 'Alta' };
+const ORD_PRIO = { urgent: 0, high: 1, medium: 2, low: 3, none: 4 };
+const esCrono = () => modo === 'crono' || modo === 'tareas';
+async function cargarCrono() {
+  if (!uid) { crono = { proyectos: [], tarjetas: [], horas: {}, sueltas: [] }; return; }
+  const [p, t, h, s] = await Promise.all([
+    sb.from('board_projects').select('id,name,identifier,color').order('created_at'),
+    sb.from('board_issues').select('id,project_id,seq,title,description,state,priority,label,due_date,sort').neq('state', 'cancelled'),
+    sb.from('calendar_events').select('id,start_date,end_date').like('id', 'crono_%'),
+    sb.from('tasks').select('id,title,category,priority,due_date,completed,para').eq('user_id', uid).eq('completed', false).gte('due_date', ATRAS_DESDE).order('due_date').limit(60),
+  ]);
+  if (p.error || t.error) { crono = { proyectos: [], tarjetas: [], horas: {}, sueltas: [], fallo: msgFallo(p.error || t.error) }; return; }
+  const horas = {};
+  for (const e of h.data || []) {
+    const ini = String(e.start_date || ''), fin = String(e.end_date || '');
+    if (ini.length >= 16) horas[e.id.slice(6)] = { ini: ini.slice(11, 16), fin: fin.length >= 16 ? fin.slice(11, 16) : '' };
+  }
+  crono = { proyectos: p.data || [], tarjetas: t.data || [], horas, sueltas: (s.data || []).filter(x => uid === UID_MONTSE || x.para !== 'montse') };
+}
+const crHora = s => String(s || '').replace(/^0/, '');
+const crFecha = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const crColor = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : 'var(--az)';
+const crFechaCorta = s => { const d = crFecha(s); return fmt(d, { weekday: 'short', day: 'numeric', month: 'short', ...(d.getFullYear() !== HOY.getFullYear() ? { year: 'numeric' } : {}) }); };
+function crMinutos(t) {
+  const h = crono.horas[t.id];
+  if (!h || !h.fin) return 0;
+  const [h1, m1] = h.ini.split(':').map(Number), [h2, m2] = h.fin.split(':').map(Number);
+  return Math.max(0, h2 * 60 + m2 - h1 * 60 - m1);
+}
+const crDuracion = m => !m ? '' : m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
+function crOrden(a, b) {
+  return (a.due_date || '9999').localeCompare(b.due_date || '9999')
+    || (crono.horas[a.id]?.ini || '99').localeCompare(crono.horas[b.id]?.ini || '99')
+    || (ORD_PRIO[a.priority] ?? 4) - (ORD_PRIO[b.priority] ?? 4) || (a.sort || 0) - (b.sort || 0);
+}
+// La descripción de la tarjeta: las líneas que empiezan por «•» son pasos; «Resultado:» y «Depende de:» van destacadas.
+function crDetalle(t) {
+  const lineas = String(t.description || '').split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lineas.length) return '';
+  let html = '', enLista = false;
+  for (const l of lineas) {
+    const m = /^[•\-*]\s+(.*)$/.exec(l);
+    if (m) { if (!enLista) { html += '<ul>'; enLista = true; } html += `<li>${esc(m[1])}</li>`; continue; }
+    if (enLista) { html += '</ul>'; enLista = false; }
+    html += `<p${/^(Resultado|Depende de):/i.test(l) ? ' class="res"' : ''}>${esc(l)}</p>`;
+  }
+  if (enLista) html += '</ul>';
+  const abierto = t.id in cronoDet ? cronoDet[t.id] : (modo === 'crono' && t.state !== 'done' && t.due_date === HOY_S);
+  return `<details class="cr-det"${abierto ? ' open' : ''}><summary>Qué hay que hacer</summary>${html}</details>`;
+}
+function crTarjeta(t, conHora) {
+  const pr = crono.proyectos.find(p => p.id === t.project_id) || {};
+  const h = crono.horas[t.id], hecha = t.state === 'done';
+  const meta = [`<b>${esc(pr.identifier || '—')}-${Number(t.seq) || 0}</b>`, t.label ? esc(t.label) : '',
+    !conHora && t.due_date ? `📅 ${esc(crFechaCorta(t.due_date))}${h ? ' · ' + crHora(h.ini) : ''}` : ''].filter(Boolean).join(' · ');
+  return `<li class="cr-it${hecha ? ' hecha' : ''}" data-cr="${esc(t.id)}" style="--c:${crColor(pr.color)}">
+    <span class="cr-bar"></span>
+    ${conHora ? `<div class="cr-hora">${h ? `${crHora(h.ini)}<span>${crHora(h.fin)}</span>` : ''}</div>` : ''}
+    <div class="cr-cuerpo"><div class="cr-tit">${esc(t.title)}</div>
+      <div class="cr-meta"><span>${meta}</span>${PRIO_CR[t.priority] ? `<span class="cr-prio p-${t.priority}">${PRIO_CR[t.priority]}</span>` : ''}</div>
+      ${crDetalle(t)}</div>
+    <button type="button" class="cr-check" aria-pressed="${hecha}" aria-label="${hecha ? 'Marcar pendiente' : 'Marcar hecha'}: ${esc(t.title)}">✓</button></li>`;
+}
+function crPorDia(lista) {
+  const pasadas = lista.filter(t => t.due_date && t.due_date < HOY_S), sinFecha = lista.filter(t => !t.due_date);
+  const porDia = new Map();
+  for (const t of lista) if (t.due_date && t.due_date >= HOY_S) porDia.set(t.due_date, [...(porDia.get(t.due_date) || []), t]);
+  const manana = new Date(HOY); manana.setDate(manana.getDate() + 1);
+  let html = pasadas.length ? `<details class="cr-plegado"><summary>⚠️ De días anteriores · ${pasadas.length}</summary><ol class="cr-caja">${pasadas.map(t => crTarjeta(t, false)).join('')}</ol></details>` : '';
+  for (const [f, ts] of porDia) {
+    const d = crFecha(f), min = ts.reduce((s, t) => s + crMinutos(t), 0), pend = ts.filter(t => t.state !== 'done').length;
+    const etq = f === HOY_S ? 'Hoy' : f === ymd(manana) ? 'Mañana' : '';
+    const conHora = ts.some(t => crono.horas[t.id]);
+    html += `<h3 class="cr-h">${fmt(d, { weekday: 'long' })} ${d.getDate()} ${fmt(d, { month: 'short' })}${d.getFullYear() !== HOY.getFullYear() ? ' ' + d.getFullYear() : ''}${etq ? `<span class="cr-etq">${etq}</span>` : ''}
+      <span class="cr-n">${pend} ${pend === 1 ? 'pendiente' : 'pendientes'}${min ? ' · ' + crDuracion(min) : ''}</span></h3>
+      <ol class="cr-caja">${ts.map(t => crTarjeta(t, conHora)).join('')}</ol>`;
+  }
+  if (sinFecha.length) html += `<details class="cr-plegado gris"><summary>Sin fecha · ${sinFecha.length}</summary><ol class="cr-caja">${sinFecha.map(t => crTarjeta(t, false)).join('')}</ol></details>`;
+  return html;
+}
+function crPorProyecto(lista, todas) {
+  let html = crono.proyectos.filter(p => !cronoProy || p.id === cronoProy).map(p => {
+    const suyas = lista.filter(t => t.project_id === p.id), total = todas.filter(t => t.project_id === p.id);
+    const hechas = total.filter(t => t.state === 'done').length;
+    const frentes = new Map();
+    for (const t of suyas) { const k = t.label || 'sin etiqueta'; frentes.set(k, [...(frentes.get(k) || []), t]); }
+    const cuerpo = [...frentes].map(([k, ts]) => `<h4 class="cr-h">${esc(k)}<span class="cr-n">${ts.length}</span></h4><ol class="cr-caja">${ts.map(t => crTarjeta(t, false)).join('')}</ol>`).join('');
+    return `<div class="cr-proy" style="--c:${crColor(p.color)}"><span class="cr-ico">${esc(String(p.identifier || '').slice(0, 4))}</span>
+        <div><h3>${esc(p.name)}</h3><small>${hechas} de ${total.length} hechas</small><span class="cr-barra"><i style="width:${total.length ? Math.round(hechas / total.length * 100) : 0}%"></i></span></div></div>
+      ${cuerpo || '<div class="cr-vacio">Nada pendiente en este proyecto.</div>'}`;
+  }).join('');
+  if (!cronoProy && crono.sueltas.length) {
+    html += `<div class="cr-proy" style="--c:var(--tarea)"><span class="cr-ico">✓</span><div><h3>Tareas sueltas</h3><small>De FileHub, sin proyecto · ${crono.sueltas.length} con fecha</small></div></div>
+      <ol class="cr-caja">${crono.sueltas.map(t => { const f = String(t.due_date).slice(0, 10); return `<li class="cr-it" data-ta="${esc(t.id)}" style="--c:var(--tarea)"><span class="cr-bar"></span>
+        <div class="cr-cuerpo"><div class="cr-tit">${esc(t.title)}</div><div class="cr-meta"><span>📅 ${f < HOY_S ? 'venció ' : ''}${esc(crFechaCorta(f))}${t.category ? ' · ' + esc(t.category) : ''}</span></div></div>
+        <button type="button" class="cr-check" aria-pressed="false" aria-label="Marcar hecha: ${esc(t.title)}">✓</button></li>`; }).join('')}</ol>`;
+  }
+  return html;
+}
+function pintaCrono() {
+  const el = $('vistaCrono');
+  if (!uid) { el.innerHTML = '<div class="cr-vacio">Inicia sesión para ver tu cronograma.</div>'; return; }
+  if (crono.fallo) { el.innerHTML = `<div class="cr-vacio">No se pudo leer el tablero: ${esc(crono.fallo)}. Toca ⟳ para reintentar.</div>`; return; }
+  if (cronoProy && !crono.proyectos.some(p => p.id === cronoProy)) cronoProy = '';
+  const todas = crono.tarjetas.filter(t => !cronoProy || t.project_id === cronoProy);
+  const hechas = todas.filter(t => t.state === 'done').length;
+  const lista = todas.filter(t => cronoHechas || t.state !== 'done' || cronoRecien.has(t.id)).sort(crOrden);
+  const chips = `<button type="button" class="cr-chip${cronoProy ? '' : ' on'}" data-cp="">Todos <small>${crono.tarjetas.length}</small></button>`
+    + crono.proyectos.map(p => `<button type="button" class="cr-chip${cronoProy === p.id ? ' on' : ''}" data-cp="${esc(p.id)}" style="--c:${crColor(p.color)}"><i></i>${esc(p.name)} <small>${crono.tarjetas.filter(t => t.project_id === p.id).length}</small></button>`).join('');
+  const cuerpo = modo === 'crono' ? crPorDia(lista) : crPorProyecto(lista, todas);
+  el.innerHTML = `<section class="cr-cab">
+      <h2>${modo === 'crono' ? 'Cronograma' : 'Tareas y proyectos'}</h2>
+      <div class="cr-prog"><span><b>${hechas} de ${todas.length}</b> hechas</span><span class="cr-barra"><i style="width:${todas.length ? Math.round(hechas / todas.length * 100) : 0}%"></i></span></div>
+      <div class="cr-seg vnav" role="group" aria-label="Cómo verlo"><button type="button" data-v="crono"${modo === 'crono' ? ' class="on"' : ''}>Por día</button><button type="button" data-v="tareas"${modo === 'tareas' ? ' class="on"' : ''}>Por proyecto</button></div>
+      <div class="cr-ctl"><div class="cr-chips" role="group" aria-label="Proyecto">${chips}</div>
+        <label class="cr-ver"><input type="checkbox" id="crVerHechas"${cronoHechas ? ' checked' : ''}> Hechas</label></div>
+    </section>
+    ${cuerpo || '<div class="cr-vacio">No hay tarjetas pendientes. Se crean en Proyectos → Tablero; las que tienen fecha salen aquí por día.</div>'}
+    <div class="cr-pie vnav"><button type="button" class="btn" data-v="proyectos">🧩 Abrir Proyectos</button></div>`;
+}
+// En Inicio: lo del primer día con tarjetas pendientes (hoy, o el siguiente).
+function pintaCronoInicio() {
+  const c = $('bCrono');
+  const pend = uid ? crono.tarjetas.filter(t => t.state !== 'done' && t.due_date && t.due_date >= HOY_S).sort(crOrden) : [];
+  c.hidden = !pend.length;
+  if (!pend.length) { c.innerHTML = ''; return; }
+  const dia = pend[0].due_date, suyas = pend.filter(t => t.due_date === dia);
+  const boton = '<div class="vnav"><button type="button" class="btn" data-v="crono">Ver el cronograma</button></div>';
+  // Hoy, las que tienen hora ya salen arriba como eventos del día: aquí basta el resumen y la siguiente.
+  if (dia === HOY_S && suyas.every(t => crono.horas[t.id])) {
+    const ahora = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+    const sig = suyas.find(t => (crono.horas[t.id].fin || crono.horas[t.id].ini) > ahora) || suyas[0];
+    const min = suyas.reduce((s, t) => s + crMinutos(t), 0);
+    c.innerHTML = `<h2>🧭 Cronograma · hoy</h2><div class="sub">${suyas.length} ${suyas.length === 1 ? 'pendiente' : 'pendientes'}${min ? ' · ' + crDuracion(min) : ''}</div>
+      <div class="cr-mini"><i></i><b>${crHora(crono.horas[sig.id].ini)}</b><span>${esc(sig.title)}</span></div>${boton}`;
+    return;
+  }
+  c.innerHTML = `<h2>🧭 Cronograma · ${dia === HOY_S ? 'hoy' : esc(crFechaCorta(dia))}</h2>`
+    + suyas.slice(0, 6).map(t => { const h = crono.horas[t.id], pr = crono.proyectos.find(p => p.id === t.project_id) || {}; return `<div class="cr-mini" style="--c:${crColor(pr.color)}"><i></i><b>${h ? crHora(h.ini) : '·'}</b><span>${esc(t.title)}</span></div>`; }).join('')
+    + (suyas.length > 6 ? `<div class="vacio">y ${suyas.length - 6} más</div>` : '') + boton;
+}
+$('vistaCrono').addEventListener('click', async e => {
+  const chip = e.target.closest('[data-cp]');
+  if (chip) { cronoProy = chip.dataset.cp; localStorage.setItem('fh_crono_proy', cronoProy); pintaCrono(); return; }
+  const c = e.target.closest('.cr-check');
+  if (!c) return;
+  const suelta = c.closest('[data-ta]');
+  if (suelta) {
+    const id = suelta.dataset.ta, copia = crono.sueltas;
+    crono.sueltas = copia.filter(x => x.id !== id);
+    pintaCrono();
+    const { error } = await conReintento(() => sb.from('tasks').update({ completed: true }).eq('id', id));
+    if (error) { crono.sueltas = copia; pintaCrono(); alert('No se pudo guardar: ' + msgFallo(error)); }
+    return;
+  }
+  const id = c.closest('[data-cr]').dataset.cr, t = crono.tarjetas.find(x => x.id === id);
+  if (!t) return;
+  const antes = t.state, nuevo = antes === 'done' ? (cronoAntes[id] || 'todo') : 'done';
+  if (nuevo === 'done') cronoAntes[id] = antes;
+  cronoRecien.add(id);
+  t.state = nuevo;
+  pintaCrono();
+  const { error } = await conReintento(() => sb.from('board_issues').update({ state: nuevo, updated_at: new Date().toISOString() }).eq('id', id));
+  if (error) { t.state = antes; pintaCrono(); alert('No se pudo guardar: ' + msgFallo(error)); }
+});
+$('vistaCrono').addEventListener('change', e => { if (e.target.id === 'crVerHechas') { cronoHechas = e.target.checked; pintaCrono(); } });
+$('vistaCrono').addEventListener('toggle', e => {
+  const li = e.target.classList?.contains('cr-det') && e.target.closest('[data-cr]');
+  if (li) cronoDet[li.dataset.cr] = e.target.open;
+}, true);
+// En la tablet de pared nadie toca ⟳: incrustada, se vuelve a leer sola cada 5 minutos.
+if (document.documentElement.classList.contains('incrustada')) setInterval(() => { if (document.visibilityState === 'visible' && esCrono()) render(); }, 300000);
+
 function cambiaModo(v) {
   modo = v;
-  localStorage.setItem('fh_cal_modo', v);
+  if (!INCRUSTADA) localStorage.setItem('fh_cal_modo', v);
   if (VISTAS_CAL.includes(v)) localStorage.setItem('fh_cal_ultcal', v);
   render();
 }
@@ -2792,7 +3078,7 @@ $('masHoja').addEventListener('click', e => { if (e.target === $('masHoja')) $('
   }
 })();
 function mueve(dir) {
-  if (esIncrustada() || modo === 'viajes' || modo === 'podcast' || modo === 'inicio') return; // sin días que pasar
+  if (esIncrustada() || modo === 'viajes' || modo === 'podcast' || esCrono() || modo === 'inicio') return; // sin días que pasar
   if (modo === 'mes') cursor = new Date(cursor.getFullYear(), cursor.getMonth() + dir, 1);
   else { cursor = new Date(cursor); cursor.setDate(cursor.getDate() + dir * (modo === 'semana' ? 7 : modo === 'tres' ? 3 : 1)); }
   render();

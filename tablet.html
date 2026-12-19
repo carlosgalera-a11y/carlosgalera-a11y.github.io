@@ -487,7 +487,7 @@
     background: var(--card); border-radius: 10px; padding: 8px 10px; border-left: 4px solid var(--c); box-shadow: var(--shadow);
     cursor: pointer;
   }
-  .tarjeta.fh { --c: var(--src-fh); } .tarjeta.egs { --c: var(--src-egs); } .tarjeta.ag { --c: var(--src-ag); }
+  .tarjeta.fh { --c: var(--src-fh); } .tarjeta.egs { --c: var(--src-egs); } .tarjeta.ag { --c: var(--src-ag); } .tarjeta.br { --c: var(--src-br, #2563eb); }
   .tarjeta .t { font-weight: 600; font-size: 13.5px; line-height: 1.3; word-break: break-word; }
   .tarjeta .m { font-size: 11.5px; color: var(--muted); margin-top: 4px; display: flex; gap: 4px 8px; flex-wrap: wrap; align-items: center; }
   .fuente { font-weight: 700; color: var(--c); }
@@ -687,7 +687,7 @@
     <div class="turnos-hoy" id="turnoHoy"></div>
     <div class="der">
       <nav class="seg" id="segVista">
-        <button data-v="hoy">Resumen</button><button data-v="mes">Mes</button><button data-v="semana">Semana</button><button data-v="dia">Día</button><button data-v="cap">Pendientes CAP</button><button data-v="proyectos">Proyectos</button><button data-v="contactos">Contactos</button><button data-v="anotaciones">Anotaciones y documentos</button><button data-v="enlaces">Enlaces</button><button data-v="agentes" id="tabAgentes" hidden>Agentes</button><button data-v="kanban">Kanban</button><button data-v="casa">Casa</button><button data-v="gastos">Gastos</button><button data-v="compras">Compras</button><button data-v="finde">Fin de semana</button><button data-v="viajes">Viajes</button><button data-v="vuelos">Vuelos</button><button data-v="egs">Tareas EGS</button>
+        <button data-v="hoy">Resumen</button><button data-v="mes">Mes</button><button data-v="semana">Semana</button><button data-v="dia">Día</button><button data-v="tareas">Tareas y proyectos</button><button data-v="cap">Pendientes CAP</button><button data-v="proyectos">Proyectos</button><button data-v="contactos">Contactos</button><button data-v="anotaciones">Anotaciones y documentos</button><button data-v="enlaces">Enlaces</button><button data-v="agentes" id="tabAgentes" hidden>Agentes</button><button data-v="kanban">Kanban</button><button data-v="casa">Casa</button><button data-v="gastos">Gastos</button><button data-v="compras">Compras</button><button data-v="finde">Fin de semana</button><button data-v="viajes">Viajes</button><button data-v="vuelos">Vuelos</button><button data-v="egs">Tareas EGS</button>
       </nav>
       <div class="nav" id="navFechas">
         <button class="btn" id="atras" aria-label="Anterior">‹</button>
@@ -704,7 +704,7 @@
       <div class="vista-cab">
         <h2 id="titulo"></h2>
         <div class="chips" id="filtroFuente">
-          <button data-f="todo">Todo</button><button data-f="fh">FileHub</button><button data-f="egs">EGStrategy</button><button data-f="ag">Agentes</button>
+          <button data-f="todo">Todo</button><button data-f="fh">FileHub</button><button data-f="egs">EGStrategy</button><button data-f="br">Proyectos</button><button data-f="ag">Agentes</button>
         </div>
         <div class="chips" id="filtroCal" title="Qué calendario ves: todo, solo lo tuyo, lo común o el de Montse">
           <button data-c="todo">Todo</button><button data-c="mio">Mío</button><button data-c="comun">👥 Común</button><button data-c="montse">Montse</button>
@@ -851,6 +851,9 @@ const SOLO_VISTA = { resumen: 'hoy', viajes: 'viajes', vuelos: 'vuelos', egs: 'e
 let vista = SOLO_RESUMEN ? SOLO_VISTA : !localStorage.getItem('fh_tab_resumen') ? 'hoy' : (localStorage.getItem('fh_tab_vista') || 'hoy');
 if (!SOLO_RESUMEN) localStorage.setItem('fh_tab_resumen', '1');
 let fuente = localStorage.getItem('fh_tab_fuente') || 'todo';
+// Tablero de proyectos (board_projects / board_issues): sus tarjetas salen en el Kanban, en el Resumen y en «Tareas y proyectos».
+// brHoras: la hora de cada tarjeta, del evento del calendario con id «crono_<id de la tarjeta>».
+let brProyectos = [], brTarjetas = [], brHoras = {};
 // Calendario que se ve en Mes, Semana, Día y Fin de semana: todo, lo mío, lo común o lo de Montse.
 const VISTAS_CAL = ['mes', 'semana', 'dia', 'finde'];
 let filtroCal = localStorage.getItem('fh_tab_cal') || 'todo';
@@ -960,7 +963,7 @@ async function cargar() {
       const cols = 'id,title,completed,category,priority,due_date,user_id,shared,stage,para';
       const miasOComunes = `user_id.eq.${uid},shared.eq.true`;
       const hace30 = ymd(masDias(HOY, -30));
-      const [ev, ta, pe, he, pt, ga, ca, wp, wt, en, ho, vj, vu, eh, cp, pd, ct, an, el] = await Promise.all([
+      const [ev, ta, pe, he, pt, ga, ca, wp, wt, en, ho, vj, vu, eh, cp, pd, ct, an, el, bp, bi, bh] = await Promise.all([
         conReintento(() => sb.from('calendar_events').select('id,title,start_date,end_date,type,user_id,shared,para')
           .gte('start_date', desde).lt('start_date', hasta).order('start_date')),
         conReintento(() => sb.from('tasks').select(cols).or(miasOComunes)
@@ -995,6 +998,9 @@ async function cargar() {
           .eq('user_id', uid).eq('tarea', AN_TAREA).order('updated_at', { ascending: false }).limit(500)),
         conReintento(() => sb.from('enlaces').select('id,nombre,url,grupo,descripcion,icono,orden,created_at,updated_at')
           .eq('user_id', uid).order('orden').order('nombre').limit(500)),
+        conReintento(() => sb.from('board_projects').select('id,name,identifier,color').order('created_at')),
+        conReintento(() => sb.from('board_issues').select('id,project_id,seq,title,state,priority,label,due_date,sort,updated_at').neq('state', 'cancelled')),
+        conReintento(() => sb.from('calendar_events').select('id,start_date,end_date').like('id', 'crono_%')),
       ]);
       const err = ev.error || ta.error || pe.error || he.error;
       if (err) throw err;
@@ -1008,6 +1014,10 @@ async function cargar() {
       ctFalta = !!ct.error && !esRedFallo(ct.error.message); if (!ct.error) contactos = ct.data || [];
       anFalta = !!an.error && !esRedFallo(an.error.message); if (!an.error) { anotaciones = an.data || []; anLimpiaMinis(); }
       elFalta = !!el.error && !esRedFallo(el.error.message); if (!el.error) enlaces = el.data || [];
+      if (!bp.error && !bi.error) {
+        brProyectos = bp.data || []; brTarjetas = bi.data || []; brHoras = {};
+        for (const e of bh.data || []) { const ini = String(e.start_date || ''), fin = String(e.end_date || ''); if (ini.length >= 16) brHoras[e.id.slice(6)] = { ini: ini.slice(11, 16), fin: fin.length >= 16 ? fin.slice(11, 16) : '' }; }
+      }
       // Si la tabla aún no existe (migración panel_tablet sin aplicar), el resto del panel funciona igual.
       panelFalta = !!pt.error;
       const filas = pt.data || [];
@@ -1247,9 +1257,18 @@ function htmlHoy() {
     + (verTareas.length > MAX_CASA ? `<a class="hoy-mas" href="${urlCasa}#tareas" target="_top" style="text-decoration:none">… y ${verTareas.length - MAX_CASA} más en Casa ›</a>` : '');
   const botonCasa = `<button class="btn" type="button" data-ntcasa>＋ Tarea</button><a class="btn" href="${urlCasa}" target="_top" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Abrir ›</a>`;
 
+  // Cronograma: lo del primer día con tarjetas de proyecto pendientes (hoy o el siguiente), con su hora.
+  const brPend = brTarjetas.filter(t => t.state !== 'done' && t.due_date && t.due_date >= HOY_S)
+    .sort((a, b) => a.due_date.localeCompare(b.due_date) || (brHoras[a.id]?.ini || '99').localeCompare(brHoras[b.id]?.ini || '99') || a.sort - b.sort);
+  const brDia = brPend.length ? brPend[0].due_date : '', brDelDia = brPend.filter(t => t.due_date === brDia);
+  const tarjetaCrono = brDelDia.length ? tarjetaHoy(`🧭 Cronograma · ${brDia === HOY_S ? 'hoy' : esc(fechaCorta(brDia))}`,
+    brDelDia.slice(0, 8).map(t => { const h = brHoras[t.id], p = brProyectos.find(x => x.id === t.project_id) || {}; return `<div class="hoy-fila" data-irvista="tareas" style="cursor:pointer"><div>${h ? `<b>${esc(h.ini.replace(/^0/, ''))}</b> ` : ''}${esc(t.title)}<small>${esc(p.identifier || '')}-${t.seq}${t.label ? ' · ' + esc(t.label) : ''}</small></div></div>`; }).join('')
+      + (brDelDia.length > 8 ? `<div class="vacio">… y ${brDelDia.length - 8} más.</div>` : ''),
+    '<button class="btn" type="button" data-irvista="tareas">Abrir ›</button>') : '';
   return `<div class="hoy">
     ${tarjetaHorario}
     ${tarjetaHoy('📅 Agenda de hoy', agenda)}
+    ${tarjetaCrono}
     ${tarjetaHoy('✅ Tareas de hoy', tareasHoy, '<button class="btn" type="button" data-ntfh>＋ Tarea</button>')}
     ${tarjetaHoy('🤖 Agentes', verAg, botonEnc)}
     ${tarjetaHoy('🎭 Planes', verPlanes)}
@@ -1303,9 +1322,16 @@ function itemsKanban() {
   for (const t of hechasFH) out.push({ fuente: 'fh', id: t.id, titulo: t.title, col: 'hecho', vence: null, prio: null, meta: fechaCorta(dueDe(t)), raw: t });
   for (const t of egsTareas()) out.push({ fuente: 'egs', id: t.id, titulo: t.texto, col: { 'en-curso': 'curso', revision: 'espera' }[t.estado] || 'hacer', vence: t.vence, prio: PRIO_EGS[t.prioridad], meta: `${t.proyecto} · ${t.estadoNombre}`, raw: t });
   for (const t of agTareas()) out.push({ fuente: 'ag', id: t.id, titulo: t.titulo, col: { blocked: 'espera', running: 'curso', done: 'hecho' }[t.estado] || 'hacer', vence: null, prio: null, meta: `${t.agente || 'agente'} · ${ESTADO_AG[t.estado] || t.estado}`, raw: t });
+  // Tarjetas del tablero de proyectos; las hechas, solo las de los últimos 30 días.
+  const hace30 = masDias(HOY, -30).toISOString();
+  for (const t of brTarjetas) {
+    if (t.state === 'done' && String(t.updated_at || '') < hace30) continue;
+    const p = brProyectos.find(x => x.id === t.project_id) || {};
+    out.push({ fuente: 'br', id: t.id, titulo: t.title, col: { in_progress: 'curso', done: 'hecho' }[t.state] || 'hacer', vence: t.state === 'done' ? null : (t.due_date || null), prio: { urgent: 'high', high: 'high', medium: 'medium', low: 'low' }[t.priority] || null, meta: `${p.identifier || p.name || 'Proyecto'}-${t.seq}${t.label ? ' · ' + t.label : ''}`, raw: t });
+  }
   return out.filter(x => fuente === 'todo' || x.fuente === fuente);
 }
-const FUENTE_TXT = { fh: 'FileHub', egs: 'EGStrategy', ag: 'Agentes' };
+const FUENTE_TXT = { fh: 'FileHub', egs: 'EGStrategy', ag: 'Agentes', br: 'Proyectos' };
 function tarjeta(x) {
   const venc = x.vence && x.vence < HOY_S, hoy = x.vence === HOY_S;
   return `<div class="tarjeta ${x.fuente}" data-${x.fuente}="${esc(x.id)}"><div class="t">${x.fuente === 'fh' ? badgeQuien(x.raw) + ' ' : ''}${esc(x.titulo)}</div>`
@@ -2368,7 +2394,14 @@ function htmlAgentes() {
   return `<iframe id="agentesFrame" class="ag-frame" src="/agentes.html${DEMO ? '?demo=1' : ''}" title="Centro de agentes"></iframe>`;
 }
 
+// «Tareas y proyectos»: el mismo apartado del calendario (cronograma por día y tarjetas por proyecto), incrustado.
+function htmlTareas() {
+  if (DEMO) return '<div class="vacio">En la demo no hay tablero de proyectos.</div>';
+  return '<iframe id="tareasFrame" class="ag-frame" src="/calendario.html?solo=1&vista=tareas" title="Tareas y proyectos"></iframe>';
+}
+
 function tituloVista() {
+  if (vista === 'tareas') return 'Tareas y proyectos';
   if (vista === 'viajes') return 'Viajes';
   if (vista === 'vuelos') return 'Vuelos';
   if (vista === 'egs') return 'Tareas EGS';
@@ -2470,7 +2503,7 @@ function render() {
   // La pestaña activa, a la vista aunque la fila se deslice (móvil).
   document.querySelector('#segVista button.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   document.querySelectorAll('#filtroFuente button').forEach(b => b.classList.toggle('on', b.dataset.f === fuente));
-  $('navFechas').style.visibility = vista === 'hoy' || vista === 'kanban' || vista === 'compras' || vista === 'viajes' || vista === 'vuelos' || vista === 'egs' || vista === 'cap' || vista === 'proyectos' || vista === 'contactos' || vista === 'anotaciones' || vista === 'enlaces' || vista === 'agentes' || (vista === 'casa' && casaModo !== 'semana') ? 'hidden' : '';
+  $('navFechas').style.visibility = vista === 'hoy' || vista === 'kanban' || vista === 'compras' || vista === 'viajes' || vista === 'vuelos' || vista === 'egs' || vista === 'cap' || vista === 'proyectos' || vista === 'contactos' || vista === 'anotaciones' || vista === 'enlaces' || vista === 'agentes' || vista === 'tareas' || (vista === 'casa' && casaModo !== 'semana') ? 'hidden' : '';
   $('filtroFuente').style.display = vista === 'kanban' ? '' : 'none';
   if (soyMontse() && filtroCal === 'montse') filtroCal = 'mio'; // para Montse, «Mío» ya es su calendario
   $('filtroCal').style.display = VISTAS_CAL.includes(vista) ? '' : 'none';
@@ -2491,6 +2524,8 @@ function render() {
   const foco = document.activeElement?.id;
   // El centro de agentes se carga una vez: repintarlo cada 5 min borraría lo que estés escribiendo en él.
   if (vista === 'agentes') { if (!c.querySelector('#agentesFrame')) c.innerHTML = htmlAgentes(); }
+  // Igual con «Tareas y proyectos»: se carga una vez y se refresca sola por dentro.
+  else if (vista === 'tareas') { if (!c.querySelector('#tareasFrame')) c.innerHTML = htmlTareas(); }
   else c.innerHTML = vista === 'enlaces' ? htmlEnlaces() : vista === 'anotaciones' ? htmlAnotaciones() : vista === 'contactos' ? htmlContactos() : vista === 'cap' ? htmlCap() : vista === 'proyectos' ? htmlProyectos() : vista === 'hoy' ? htmlHoy() : vista === 'mes' ? htmlMes() : vista === 'semana' ? htmlSemana() : vista === 'dia' ? htmlDia() : vista === 'casa' ? htmlCasa() : vista === 'gastos' ? htmlGastos() : vista === 'compras' ? htmlCompras() : vista === 'finde' ? htmlFinde() : vista === 'viajes' ? htmlViajes() : vista === 'vuelos' ? htmlVuelos() : vista === 'egs' ? htmlEgs() : htmlKanban();
   for (const a of oyendo) [...c.querySelectorAll('audio')].find(n => n.getAttribute('src') === a.getAttribute('src'))?.replaceWith(a);
   for (const [id, v] of escrito) if ($(id)) $(id).value = v;
@@ -2890,6 +2925,7 @@ $('contenido').addEventListener('click', e => {
   if (fh) return hojaFH(fh.dataset.fh);
   if (eg) return hojaEGS(eg.dataset.egs);
   if (ag) return hojaAG(ag.dataset.ag);
+  if (t.closest('.tarjeta[data-br]')) return SOLO_RESUMEN ? window.open('/tablet.html', '_blank', 'noopener') : cambiaVista('tareas');
   if (cs) return hojaCasa(cs.dataset.casa);
   if (ga) return hojaGasto(ga.dataset.gasto);
   const dia = t.closest('[data-dia]');
