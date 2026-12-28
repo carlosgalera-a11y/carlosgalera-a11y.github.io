@@ -812,6 +812,41 @@
   }
   .b-card .fila-ta { align-items: flex-start; }
   .b-card .fila-ta input[type=checkbox] { margin-top: 1px; }
+  /* Iconos de línea (trazos de Lucide, licencia ISC): heredan el color del texto */
+  .ic { width: 1.2em; height: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
+  .secciones button i, .mas-grid button i, .b-atj button i, #tabbar button i { display: inline-flex; }
+  .b-card h2 .ic { color: var(--indigo); width: 17px; height: 17px; }
+  .acciones .ic { width: 18px; height: 18px; }
+  /* Cabecera de la portada: el día y la semana sobre un paisaje (de día o de noche, según el tema) */
+  .b-hero {
+    grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center;
+    border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px; box-shadow: var(--shadow);
+    background: #dfe2f1 url(/portada-dia.webp) right 62% / cover no-repeat;
+  }
+  html[data-tema="dark"] .b-hero { background: #0b1326 url(/portada-noche.webp) right 70% / cover no-repeat; }
+  .b-hero .b-card { background: none; border: 0; box-shadow: none; padding: 0; }
+  .b-hero .b-fecha { font-size: 34px; }
+  .b-hero .b-saludo { font-size: 13.5px; color: #475569; }
+  html[data-tema="dark"] .b-hero .b-saludo { color: #cbd5e1; }
+  .b-hero .b-hoy-cab > div { flex: 0 1 auto; margin-right: 8px; }
+  .b-hero .b-semana, .b-hero .fila-ev:not(.viaje) { background: color-mix(in srgb, var(--card) 78%, transparent) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .b-hero .fila-ev:not(.viaje) { color: var(--ink) !important; }
+  .b-hero .b-semana { border-radius: 18px; padding: 13px 14px; }
+  .b-hero .b-dia { background: var(--card); }
+  .b-hero .b-dia.hoy { background: var(--indigo-soft); }
+  .b-hero .vacio { color: #475569; }
+  html[data-tema="dark"] .b-hero .vacio { color: #cbd5e1; }
+  /* Archivos: subir y tener a mano billetes, presentaciones y documentos */
+  .ar-subir { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ar-subir .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; }
+  .b-archivos.encima { outline: 2px dashed var(--indigo); outline-offset: -6px; background: var(--indigo-soft); }
+  .ar-f { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .ar-f:first-child { border-top: 0; }
+  .ar-f > .ic { color: var(--muted); width: 18px; height: 18px; }
+  .ar-t { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ar-t small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .ar-f .btn { width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .ar-msg { font-size: 12.5px; color: var(--muted); } .ar-msg.mal { color: var(--atr-fecha); font-weight: 600; }
   /* Tablet y ordenador estrecho: dos columnas; la tercera pasa abajo, a lo ancho y en fila */
   @media (max-width: 1099px) {
     .bento { grid-template-columns: 1fr 1fr; }
@@ -822,7 +857,9 @@
   @media (max-width: 760px) {
     .bento { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
     .b-col, .b-c3 { display: contents; }
-    .b-hoy, .b-pet, .b-crono { order: 1; } .b-semana { order: 2; } .b-tareas { order: 3; } .b-prox { order: 4; }
+    .b-hero { order: 0; grid-template-columns: minmax(0, 1fr); padding: 16px 14px; gap: 14px; border-radius: 20px; } .b-hero .b-card { padding: 0; } .b-hero .b-semana { padding: 11px 10px; }
+    .b-hero .b-fecha { font-size: 27px; } .b-hero .b-hoy-cab > div { flex: 1; }
+    .b-pet, .b-crono { order: 1; } .b-archivos { order: 2; } .b-tareas { order: 3; } .b-prox { order: 4; }
     .b-chat { order: 5; } .b-viaje { order: 6; } .b-encargo { order: 7; } .b-atajos { order: 8; }
     .b-card { padding: 14px; border-radius: 18px; }
     .b-fecha { font-size: 22px; }
@@ -899,7 +936,7 @@
       display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px;
       font-size: 11px; font-weight: 600;
     }
-    #tabbar button i { font-style: normal; font-size: 21px; line-height: 1.1; filter: grayscale(1); opacity: .7; }
+    #tabbar button i { font-style: normal; font-size: 21px; line-height: 1.1; opacity: .8; }
     #tabbar button.on { color: var(--indigo); background: var(--indigo-soft); }
     #tabbar button.on i { filter: none; opacity: 1; }
     .fab { bottom: calc(80px + env(safe-area-inset-bottom)); }
@@ -934,7 +971,7 @@
         <button id="hoyBtn" class="btn">Hoy</button>
       </div>
       <div class="acciones">
-        <button id="recargarBtn" class="btn icono" title="Actualizar: vuelve a leer tus eventos y tareas (por ejemplo, los que acabas de apuntar por Telegram)" aria-label="Actualizar">⟳</button>
+        <button id="recargarBtn" class="btn icono" title="Actualizar: vuelve a leer tus eventos y tareas (por ejemplo, los que acabas de apuntar por Telegram)" aria-label="Actualizar"><i data-ic="refrescar"></i></button>
         <button id="temaBtn" class="btn icono" title="Cambiar tema (auto / claro / oscuro)" aria-label="Cambiar tema">🌗</button>
       </div>
     </div>
@@ -1018,21 +1055,23 @@
     <!-- Tres columnas en el ordenador, dos en la tablet y una en el móvil (ahí las
          columnas se disuelven y cada casilla toma su orden con «order»). -->
     <div class="bento">
+      <div class="b-hero">
+        <section class="b-card b-hoy" id="bHoy"></section>
+        <section class="b-card b-semana"><h2>Esta semana</h2><div id="bSemana" class="b-sem"></div></section>
+      </div>
       <div class="b-col b-c1">
-      <section class="b-card b-hoy" id="bHoy"></section>
       <section class="b-card b-pet" id="bPet" hidden></section>
       <section class="b-card b-crono" id="bCrono" hidden></section>
       <section class="b-card b-chat">
-        <h2>💬 Hermes <span class="b-motor" id="hmMotor"></span></h2>
+        <h2><i data-ic="hermes"></i>Hermes <span class="b-motor" id="hmMotor"></span></h2>
         <div id="hmLog" class="hm-log" aria-live="polite"><div class="vacio">Pregúntale lo que quieras: «qué tengo el jueves», «apúntame llamar al banco mañana»…</div></div>
         <form id="hmForm" class="b-form"><input id="hmIn" autocomplete="off" placeholder="Escribe a Hermes…" maxlength="2000"><button class="btn primary" id="hmBtn">Enviar</button></form>
       </section>
       </div>
       <div class="b-col b-c2">
-      <section class="b-card b-semana"><h2>Esta semana</h2><div id="bSemana" class="b-sem"></div></section>
-      <section class="b-card b-tareas"><h2>Tareas</h2><div id="bTareas"></div></section>
+      <section class="b-card b-tareas"><h2><i data-ic="check"></i>Tareas</h2><div id="bTareas"></div></section>
       <section class="b-card b-encargo">
-        <h2>🤖 Encargar a un agente</h2>
+        <h2><i data-ic="agentes"></i>Encargar a un agente</h2>
         <form id="bEncForm" class="b-enc">
           <input id="bEncTitulo" maxlength="300" placeholder="Qué tiene que hacer" autocomplete="off">
           <div class="b-form"><select id="bEncAgente" aria-label="Agente"></select><button class="btn primary" id="bEncBtn">Encargar</button></div>
@@ -1042,10 +1081,21 @@
       </section>
       </div>
       <div class="b-col b-c3">
-      <section class="b-card b-prox"><h2>Próximos días</h2><div id="bProx"></div></section>
+      <section class="b-card b-prox"><h2><i data-ic="proximo"></i>Próximos días</h2><div id="bProx"></div></section>
+      <section class="b-card b-archivos" id="bArchivos">
+        <h2><i data-ic="anotaciones"></i>Archivos</h2>
+        <div class="ar-subir">
+          <button type="button" class="btn primary" data-arsube="billete"><i data-ic="billete"></i>Subir billete</button>
+          <button type="button" class="btn" data-arsube="archivo"><i data-ic="subir"></i>Subir archivo</button>
+        </div>
+        <input type="file" id="arBillete" accept="application/pdf,image/*,.pkpass" multiple hidden>
+        <input type="file" id="arArchivo" multiple hidden>
+        <div class="ar-msg" id="arMsg" role="status" hidden></div>
+        <div id="arLista"></div>
+      </section>
       <section class="b-card b-viaje" id="bViaje"></section>
       <section class="b-card b-atajos">
-        <h2>Ir a</h2>
+        <h2><i data-ic="atajos"></i>Ir a</h2>
         <div class="b-atj vnav">
           <button data-v="crono"><i>🧭</i>Cronograma</button>
           <button data-v="tareas"><i>🗂️</i>Tareas</button>
@@ -1160,7 +1210,7 @@
   <button type="button" data-tab="cal"><i>📅</i><span>Calendario</span></button>
   <button type="button" data-tab="crono"><i>🧭</i><span>Cronograma</span></button>
   <button type="button" data-tab="viajes"><i>✈️</i><span>Viajes</span></button>
-  <button type="button" data-tab="mas"><i>☰</i><span>Más</span></button>
+  <button type="button" data-tab="mas"><i data-ic="mas"></i><span>Más</span></button>
 </nav>
 
 <!-- Hoja «Más»: todas las secciones en tarjetas grandes -->
@@ -1290,6 +1340,47 @@ const badgeQuien = x => x.para === 'montse'
   : '';
 
 const $ = id => document.getElementById(id);
+const ICONOS = {
+  inicio: `<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>`,
+  crono: `<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/>`,
+  tareas: `<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/>`,
+  resumen: `<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`,
+  mes: `<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>`,
+  semana: `<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M17 14h-6"/><path d="M13 18H7"/><path d="M7 14h.01"/><path d="M17 18h.01"/>`,
+  tres: `<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>`,
+  dia: `<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>`,
+  viajes: `<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>`,
+  cuaderno: `<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/>`,
+  vuelos: `<path d="M2 22h20"/><path d="M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z"/>`,
+  cap: `<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>`,
+  proyectos: `<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/>`,
+  egs: `<path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>`,
+  contactos: `<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>`,
+  anotaciones: `<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>`,
+  enlaces: `<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`,
+  podcast: `<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>`,
+  agentes: `<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>`,
+  mas: `<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>`,
+  claude: `<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/>`,
+  hermes: `<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>`,
+  check: `<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>`,
+  proximo: `<path d="M16 14v2.2l1.6 1"/><path d="M16 2v4"/><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M3 10h5"/><path d="M8 2v4"/><circle cx="16" cy="16" r="6"/>`,
+  billete: `<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>`,
+  subir: `<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>`,
+  ver: `<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>`,
+  bajar: `<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>`,
+  archivo: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>`,
+  imagen: `<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>`,
+  pres: `<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>`,
+  refrescar: `<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>`,
+  atajos: `<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>`,
+  aviso: `<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>`,
+};
+const ico = k => ICONOS[k] ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[k]}</svg>` : '';
+// Los botones de sección llevan un emoji en el HTML; aquí se cambia por el icono de línea de su apartado.
+document.querySelectorAll('i[data-ic]').forEach(i => { i.outerHTML = i.closest('#tabbar') ? `<i>${ico(i.dataset.ic)}</i>` : ico(i.dataset.ic); });
+document.querySelectorAll('.vnav button[data-v] > i').forEach(i => { const s = ico(i.parentElement.dataset.v); if (s) i.innerHTML = s; });
+document.querySelectorAll('#tabbar [data-tab] > i').forEach(i => { const t = i.parentElement.dataset.tab, s = ico(t === 'cal' ? 'mes' : t); if (s) i.innerHTML = s; });
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1536,7 +1627,7 @@ if (MISMO_DOMINIO && !localStorage.getItem('fh_cal_resumen')) { localStorage.set
 // El botón «← Resumen» del panel de casa vuelve aquí con ?vista=resumen, sea cual sea la última vista elegida.
 if (MISMO_DOMINIO && new URLSearchParams(location.search).get('vista') === 'resumen') modo = 'resumen';
 // Enlaces directos: calendario.html?vista=crono, tareas, podcast, viajes, cap, proyectos, contactos, anotaciones, enlaces o agentes
-if (['crono', 'tareas', 'podcast', 'viajes', 'cap', 'proyectos', 'contactos', 'anotaciones', 'enlaces', 'agentes'].includes(new URLSearchParams(location.search).get('vista'))) modo = new URLSearchParams(location.search).get('vista');
+if (['crono', 'tareas', 'podcast', 'viajes', 'cuaderno', 'vuelos', 'egs', 'cap', 'proyectos', 'contactos', 'anotaciones', 'enlaces', 'agentes'].includes(new URLSearchParams(location.search).get('vista'))) modo = new URLSearchParams(location.search).get('vista');
 // Portada bento («Inicio»): calendario.win abre siempre en ella; aquí, la primera vez después de publicarla.
 const EN_CALWIN = /(^|\.)calendario\.win$/.test(location.hostname);
 if (!localStorage.getItem('fh_cal_inicio')) { localStorage.setItem('fh_cal_inicio', '1'); modo = 'inicio'; }
@@ -1630,6 +1721,8 @@ $('segMas').onclick = () => {
   $('segMas').textContent = abre ? 'Menos ▴' : 'Más ▾';
   $('segMas').setAttribute('aria-expanded', abre);
 };
+// Al elegir un apartado, el menú se recoge solo.
+$('segSecciones').addEventListener('click', e => { if (e.target.closest('[data-v]') && $('segSecciones').classList.contains('todas')) $('segMas').click(); });
 document.fonts?.ready.then(traePestana); // al cargar la tipografía cambian los anchos
 
 async function render() {
@@ -1639,7 +1732,7 @@ async function render() {
   traePestana();
   $('rangoTitulo').textContent = tituloRango();
   const { start, end } = rango();
-  await Promise.all([cargarDatos(ymd(start), ymd(end)), cargarPlanes(), cargarViajes(), modo === 'podcast' ? cargarPodcasts() : null, modo === 'inicio' ? cargaEncargosB() : null, esCrono() || modo === 'inicio' ? cargarCrono() : null]);
+  await Promise.all([cargarDatos(ymd(start), ymd(end)), cargarPlanes(), cargarViajes(), modo === 'podcast' ? cargarPodcasts() : null, modo === 'inicio' ? cargaEncargosB() : null, modo === 'inicio' ? cargaArchivos() : null, esCrono() || modo === 'inicio' ? cargarCrono() : null]);
   pintaPlanesBtn();
   document.body.classList.toggle('en-resumen', esIncrustada());
   document.body.classList.toggle('en-viajes', modo === 'viajes');
@@ -1648,7 +1741,7 @@ async function render() {
   $('vistaCrono').style.display = esCrono() ? '' : 'none';
   document.body.classList.toggle('en-inicio', modo === 'inicio');
   $('vistaInicio').style.display = modo === 'inicio' ? '' : 'none';
-  if (modo === 'inicio') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; $('vistaResumen').style.display = 'none'; $('vistaViajes').style.display = 'none'; $('vistaPodcast').style.display = 'none'; pintaInicio(); pintaPeticiones(); pintaCronoInicio(); pintaParte(); $('estado').style.display = uid ? 'none' : 'block'; $('estado').textContent = uid ? '' : 'Sin sesión: se ven los turnos, pero no tus eventos ni tareas de FileHub.'; return; }
+  if (modo === 'inicio') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; $('vistaResumen').style.display = 'none'; $('vistaViajes').style.display = 'none'; $('vistaPodcast').style.display = 'none'; pintaInicio(); pintaPeticiones(); pintaCronoInicio(); pintaArchivos(); pintaParte(); $('estado').style.display = uid ? 'none' : 'block'; $('estado').textContent = uid ? '' : 'Sin sesión: se ven los turnos, pero no tus eventos ni tareas de FileHub.'; return; }
   $('vistaResumen').style.display = esIncrustada() ? '' : 'none';
   $('vistaViajes').style.display = modo === 'viajes' ? '' : 'none';
   $('vistaPodcast').style.display = modo === 'podcast' ? '' : 'none';
@@ -2604,11 +2697,11 @@ function pintaInicio() {
   const vj = viajes.filter(pasaFiltro).filter(v => estadoViaje(v).tipo !== 'pasado')
     .sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio))[0];
   $('bViaje').innerHTML = vj
-    ? `<h2>✈️ Próximo viaje</h2><button type="button" class="b-vj" data-bviaje="${esc(vj.id)}">
+    ? `<h2>${ico('viajes')}Próximo viaje</h2><button type="button" class="b-vj" data-bviaje="${esc(vj.id)}">
         <span class="vj-emoji">${esc(vj.emoji || '✈️')}</span>
         <span class="b-vj-t"><b>${esc(vj.titulo)}</b><small>${esc(estadoViaje(vj).txt)}</small></span></button>
        <button class="btn b-mini" type="button" data-v-ir="viajes">Todos los viajes ›</button>`
-    : `<h2>✈️ Viajes</h2><div class="vacio">No hay viajes por delante.</div><button class="btn b-mini" type="button" data-v-ir="viajes">Abrir Viajes ›</button>`;
+    : `<h2>${ico('viajes')}Viajes</h2><div class="vacio">No hay viajes por delante.</div><button class="btn b-mini" type="button" data-v-ir="viajes">Abrir Viajes ›</button>`;
 
   pintaEncargosB();
   $('hmMotor').textContent = hmMotor;
@@ -2620,6 +2713,81 @@ document.getElementById('vistaInicio').addEventListener('click', e => {
   const vj = e.target.closest('[data-bviaje]'); if (vj) { abreViaje(vj.dataset.bviaje); return; }
   const ir = e.target.closest('[data-v-ir]'); if (ir) cambiaModo(ir.dataset.vIr);
 });
+
+// Archivos desde la portada: los mismos documentos que «Anotaciones y documentos» (tablet.html), en el
+// almacén privado de cada cuenta. Los billetes van al tema «Billetes de avión», que también sale en Vuelos.
+const AR_ALMACEN = 'agente-resultados', AR_TAREA = 'Anotaciones', AR_BILLETES = 'Billetes de avión', AR_MAX = 50 * 1024 * 1024;
+const arSeguro = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').slice(-90) || 'archivo';
+let archivosB = [], arFallo = null, arSubiendo = false;
+async function cargaArchivos() {
+  if (!uid) { archivosB = []; return; }
+  const { data, error } = await sb.from('agente_resultados').select('id,nombre,ruta,tipo,tamano,created_at')
+    .eq('user_id', uid).eq('tarea', AR_TAREA).order('created_at', { ascending: false }).limit(4);
+  arFallo = error || null;
+  if (!error) archivosB = data || [];
+}
+const arNombre = a => a.nombre.split('/').pop();
+const arSeVe = a => /\.(pdf|png|jpe?g|webp|gif|txt)$/i.test(a.nombre) || /^(application\/pdf|image\/)/.test(a.tipo || '');
+function arIcono(a) {
+  if (a.nombre.startsWith(AR_BILLETES + '/')) return ico('billete');
+  return ico(/\.(pptx?|key|odp)$/i.test(a.nombre) ? 'pres' : /^image\//.test(a.tipo || '') ? 'imagen' : 'archivo');
+}
+function arAviso(txt, mal) { const m = $('arMsg'); m.textContent = txt; m.hidden = !txt; m.classList.toggle('mal', !!mal); }
+function pintaArchivos() {
+  $('bArchivos').hidden = !uid;
+  $('arLista').innerHTML = arFallo ? `<div class="vacio">No se han podido leer: ${esc(msgFallo(arFallo))}</div>`
+    : !archivosB.length ? '<div class="vacio">Sube un billete o una presentación y lo tendrás aquí para verlo o descargarlo.</div>'
+    : archivosB.map(a => `<div class="ar-f">${arIcono(a)}<span class="ar-t" title="${esc(arNombre(a))}">${esc(arNombre(a))}<small>${esc(a.nombre.includes('/') ? a.nombre.split('/')[0] : 'General')}</small></span>
+        ${arSeVe(a) ? `<button type="button" class="btn" data-arver="${esc(a.id)}" title="Ver" aria-label="Ver ${esc(arNombre(a))}">${ico('ver')}</button>` : ''}
+        <button type="button" class="btn" data-arbaja="${esc(a.id)}" title="Descargar" aria-label="Descargar ${esc(arNombre(a))}">${ico('bajar')}</button></div>`).join('')
+      + '<button class="btn b-mini" type="button" data-v-ir="anotaciones">Todos los archivos ›</button>';
+}
+async function subeArchivos(files, billete) {
+  if (arSubiendo || !files.length || !uid) return;
+  arSubiendo = true;
+  document.querySelectorAll('[data-arsube]').forEach(b => { b.disabled = true; });
+  const fallos = []; let ok = 0;
+  try {
+    for (const [i, f] of files.entries()) {
+      if (f.size > AR_MAX) { fallos.push(`${f.name} (pasa de 50 MB)`); continue; }
+      arAviso(`Subiendo ${i + 1} de ${files.length}: ${f.name}…`);
+      const tema = billete ? AR_BILLETES : /\.(pptx?|key|odp)$/i.test(f.name) ? 'Presentaciones' : '';
+      const ruta = `${uid}/${AR_TAREA}/${arSeguro(tema || 'General')}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}-${arSeguro(f.name)}`;
+      const tipo = (f.type || '').split(';')[0].slice(0, 120);
+      const up = await sb.storage.from(AR_ALMACEN).upload(ruta, f, { contentType: tipo || 'application/octet-stream', upsert: false });
+      if (up.error) { fallos.push(`${f.name}: ${msgFallo(up.error)}`); continue; }
+      const limpio = f.name.replace(/[\/\\]+/g, '-'), ext = /\.[a-z0-9]{1,8}$/i.exec(limpio)?.[0] || '';
+      const nombre = (tema ? tema + '/' : '') + (limpio.length > 200 ? limpio.slice(0, 200 - ext.length) + ext : limpio);
+      const { error } = await sb.from('agente_resultados').insert({ user_id: uid, tarea: AR_TAREA, nombre, ruta, tipo: tipo || null, tamano: f.size, origen: 'web' });
+      if (error) { await sb.storage.from(AR_ALMACEN).remove([ruta]); fallos.push(`${f.name}: ${msgFallo(error)}`); continue; }
+      ok++;
+    }
+  } catch (e) { fallos.push(msgFallo(e)); }
+  arSubiendo = false;
+  document.querySelectorAll('[data-arsube]').forEach(b => { b.disabled = false; });
+  arAviso(fallos.length ? `${ok ? `Subidos ${ok}. ` : ''}No se pudo: ${fallos.join(' · ')}` : ok === 1 ? 'Subido.' : `Subidos ${ok}.`, fallos.length > 0);
+  await cargaArchivos(); pintaArchivos();
+}
+async function abreArchivo(a, descargar) {
+  const w = descargar ? null : window.open('', '_blank'); // ya: si se abre tras esperar, el móvil la bloquea
+  const { data, error } = await sb.storage.from(AR_ALMACEN).createSignedUrl(a.ruta, 3600, descargar ? { download: arNombre(a) } : undefined);
+  if (error || !data?.signedUrl) { w?.close(); arAviso(`No se pudo ${descargar ? 'descargar' : 'abrir'}: ${msgFallo(error)}`, true); return; }
+  if (w) { w.location.href = data.signedUrl; return; }
+  if (!descargar) { location.href = data.signedUrl; return; }
+  const e = document.createElement('a');
+  e.href = data.signedUrl; e.download = arNombre(a); document.body.appendChild(e); e.click(); e.remove();
+}
+$('bArchivos').addEventListener('click', e => {
+  const s = e.target.closest('[data-arsube]');
+  if (s) { $(s.dataset.arsube === 'billete' ? 'arBillete' : 'arArchivo').click(); return; }
+  const b = e.target.closest('[data-arver], [data-arbaja]'); if (!b) return;
+  const a = archivosB.find(x => x.id === (b.dataset.arver || b.dataset.arbaja));
+  if (a) abreArchivo(a, !!b.dataset.arbaja);
+});
+for (const id of ['arBillete', 'arArchivo']) $(id).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; subeArchivos(fs, id === 'arBillete'); });
+for (const ev of ['dragenter', 'dragover']) $('bArchivos').addEventListener(ev, e => { e.preventDefault(); $('bArchivos').classList.add('encima'); });
+$('bArchivos').addEventListener('dragleave', e => { if (!$('bArchivos').contains(e.relatedTarget)) $('bArchivos').classList.remove('encima'); });
+$('bArchivos').addEventListener('drop', e => { e.preventDefault(); $('bArchivos').classList.remove('encima'); subeArchivos([...(e.dataTransfer?.files || [])], false); });
 
 // Encargos desde la portada: misma tabla que la vista Agentes (el PC los recoge cada 2 min).
 $('bEncAgente').innerHTML = AGENTES.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
@@ -3020,7 +3188,7 @@ function pintaPeticiones() {
   const hechas = todas.filter(t => t.state === 'done').sort((a, b) => cuando(b).localeCompare(cuando(a)));
   const lista = [...abiertas.slice(0, 5), ...hechas.slice(0, 3)];
   const abiertos = new Set([...c.querySelectorAll('.pet[open]')].map(d => d.dataset.pet));
-  c.innerHTML = `<h2>🤖 Peticiones a Claude <span class="b-motor">${abiertas.length ? `${abiertas.length} sin terminar` : 'todo hecho'}</span></h2><div>${lista.map(t => {
+  c.innerHTML = `<h2>${ico('claude')}Peticiones a Claude <span class="b-motor">${abiertas.length ? `${abiertas.length} sin terminar` : 'todo hecho'}</span></h2><div>${lista.map(t => {
     const [txt, cl] = PET_EST[t.state] || ['En cola', ''];
     const lineas = String(t.description || '').split('\n').map(l => l.trim()).filter(Boolean);
     const res = (lineas.find(l => /^Resultado:/i.test(l)) || '').replace(/^Resultado:\s*/i, '');
@@ -3052,11 +3220,11 @@ function pintaCronoInicio() {
     const ahora = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
     const sig = suyas.find(t => (crono.horas[t.id].fin || crono.horas[t.id].ini) > ahora) || suyas[0];
     const min = suyas.reduce((s, t) => s + crMinutos(t), 0);
-    c.innerHTML = `<h2>🧭 Cronograma · hoy</h2><div class="sub">${suyas.length} ${suyas.length === 1 ? 'pendiente' : 'pendientes'}${min ? ' · ' + crDuracion(min) : ''}</div>
+    c.innerHTML = `<h2>${ico('crono')}Cronograma · hoy</h2><div class="sub">${suyas.length} ${suyas.length === 1 ? 'pendiente' : 'pendientes'}${min ? ' · ' + crDuracion(min) : ''}</div>
       <div class="cr-mini"><i></i><b>${crHora(crono.horas[sig.id].ini)}</b><span>${esc(sig.title)}</span></div>${boton}`;
     return;
   }
-  c.innerHTML = `<h2>🧭 Cronograma · ${dia === HOY_S ? 'hoy' : esc(crFechaCorta(dia))}</h2>`
+  c.innerHTML = `<h2>${ico('crono')}Cronograma · ${dia === HOY_S ? 'hoy' : esc(crFechaCorta(dia))}</h2>`
     + suyas.slice(0, 6).map(t => { const h = crono.horas[t.id], pr = crono.proyectos.find(p => p.id === t.project_id) || {}; return `<div class="cr-mini" style="--c:${crColor(pr.color)}"><i></i><b>${h ? crHora(h.ini) : '·'}</b><span>${esc(t.title)}</span></div>`; }).join('')
     + (suyas.length > 6 ? `<div class="vacio">y ${suyas.length - 6} más</div>` : '') + boton;
 }

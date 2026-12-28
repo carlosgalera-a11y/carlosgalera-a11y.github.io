@@ -1635,9 +1635,17 @@ function htmlViajes() {
 // ── Vuelos: próximos vuelos con la hora de salir de casa y los billetes ─────
 function htmlVuelos() {
   const lista = vuelos.filter(f => f.fecha >= HOY_S);
-  if (!lista.length) return `<div class="vacio">No hay vuelos por delante. Añádelos (con el billete) en FileHub → <a class="vj-editar" href="/#flights" target="_blank" rel="noopener">Vuelos</a>.</div>`;
+  const sueltos = anotaciones.filter(a => anTema(a) === VU_TEMA);
+  const arriba = `<div class="pr-subir" id="vuZona"><div class="fila">
+      <button class="btn prim" type="button" data-vunuevo>＋ Añadir vuelo</button>
+      <button class="btn" type="button" data-vusube=""${anSubiendo || vuSubiendo ? ' disabled' : ''}>📎 Subir billete suelto</button></div>
+      <div class="ayuda">PDF o foto. Si añades el vuelo, te digo además a qué hora salir de casa.</div>
+      ${vuMensaje ? `<div class="pr-msg${vuMal ? ' mal' : ''}" role="status">${esc(vuMensaje)}</div>` : ''}
+      <input type="file" id="vuArchivo" accept="application/pdf,image/*,.pkpass" multiple hidden></div>`;
+  const abajo = sueltos.length ? `<section class="an-grupo" style="margin-top:16px"><h3>${VU_TEMA} <small>${sueltos.length}</small></h3><div class="an-lista">${sueltos.map(htmlDocAnot).join('')}</div></section>` : '';
+  if (!lista.length) return arriba + (sueltos.length ? '' : '<div class="vacio">No hay vuelos por delante. Añade uno, o sube solo el billete para tenerlo a mano.</div>') + abajo;
   const viajeDe = id => viajes.find(v => v.id === id);
-  return `<div class="vu-lista">${lista.map((f, i) => {
+  return `${arriba}<div class="vu-lista">${lista.map((f, i) => {
     const s = salidaVu(f), vj = viajeDe(f.viaje_id);
     const datos = [f.aerolinea && f.numero ? `${f.aerolinea} · ${f.numero}` : f.aerolinea || f.numero, f.localizador && `Loc. ${f.localizador}`, f.terminal && `Terminal ${f.terminal}`, f.asiento && `Asiento ${f.asiento}`, f.maleta_facturada ? '🧳 Maleta facturada' : '🎒 Solo mano'].filter(Boolean);
     return `<div class="vu${i === 0 ? ' prox' : ''}">
@@ -1647,10 +1655,11 @@ function htmlVuelos() {
       ${s ? `<div class="vu-salida"><div class="casa"><small>🏠 Sal de casa</small><b>${s.casa.h}</b>${s.casa.antes ? '<small>el día antes</small>' : ''}</div><div><small>🕒 En el aeropuerto</small><b>${s.aero}</b></div>
         <div class="det">${minTxt(s.ant)} antes de la salida · trayecto ${minTxt(s.tray)} + 15 min de margen</div></div>` : '<div class="vu-sinbillete">Falta la hora de salida para calcular cuándo salir.</div>'}
       ${f.billetes.length ? `<div class="vu-billetes">${f.billetes.map((b, j) => `<div class="vu-billete"><span>${b.mime === 'application/pdf' ? '📄' : '🖼️'} ${esc(b.nombre)}</span>
-        <button class="btn" data-billete="${esc(f.id)}" data-j="${j}" data-modo="ver">Ver</button><button class="btn" data-billete="${esc(f.id)}" data-j="${j}" data-modo="bajar" title="Descargar">⬇</button></div>`).join('')}</div>`
-        : '<div class="vu-sinbillete">Sin billete subido: súbelo en FileHub → Vuelos.</div>'}
+        <button class="btn" data-billete="${esc(f.id)}" data-j="${j}" data-modo="ver">Ver</button><button class="btn" data-billete="${esc(f.id)}" data-j="${j}" data-modo="bajar" title="Descargar" aria-label="Descargar ${esc(b.nombre)}">⬇</button>${f.user_id === uid ? `<button class="btn" data-billete="${esc(f.id)}" data-j="${j}" data-modo="quitar" title="Quitar" aria-label="Quitar ${esc(b.nombre)}">🗑</button>` : ''}</div>`).join('')}</div>`
+        : '<div class="vu-sinbillete">Todavía sin billete.</div>'}
+      ${f.user_id === uid || DEMO ? `<div class="acc" style="display:flex;gap:8px;margin-top:10px"><button class="btn" type="button" data-vusube="${esc(f.id)}"${vuSubiendo ? ' disabled' : ''}>📎 Subir billete</button><button class="btn" type="button" data-vuedit="${esc(f.id)}">✏️ Editar</button></div>` : ''}
     </div>`;
-  }).join('')}</div>`;
+  }).join('')}</div>${abajo}`;
 }
 // ── Tareas EGS: las tareas de FileHub que empiezan por «EGS ·» (las apunta Carlos aquí, Claude o el
 // coordinador de Hermes por Telegram) y, debajo, lo que EGStrategy te tiene asignado (lo sube el PC).
@@ -1725,9 +1734,96 @@ async function guardaTareaEGS() {
   cierraHoja();
   await cargar();
 }
+// Añadir, cambiar y borrar vuelos, y subir sus billetes (mismas filas y mismo sitio que Vuelos en FileHub:
+// tabla vuelos y files/vuelos/<cuenta>/<vuelo>/). Un billete suelto va a los documentos, al tema VU_TEMA.
+const VU_TEMA = 'Billetes de avión', VU_MAX = 15 * 1024 * 1024;
+let vuMensaje = '', vuMal = false, vuSubiendo = false, vuDestino = '';
+const vuAviso = (txt, mal) => { vuMensaje = txt; vuMal = !!mal; };
+function hojaVuelo(id) {
+  const f = id ? vuelos.find(x => x.id === id) : null, d = f || {};
+  const c = (n, t, extra = '') => `<label>${t}<input name="${n}" value="${esc(d[n] ?? '')}" ${extra}></label>`;
+  abreHoja(`<h3>${f ? 'Editar vuelo' : 'Nuevo vuelo'}</h3><div class="form">
+      <div class="fila">${c('origen', 'Desde', 'maxlength="60" placeholder="BCN"')}${c('destino', 'Hasta', 'maxlength="60" placeholder="RMU"')}</div>
+      ${c('fecha', 'Día', 'type="date"')}
+      <div class="fila"><label>Sale<input name="hora_salida" type="time" value="${hm(d.hora_salida)}"></label><label>Llega<input name="hora_llegada" type="time" value="${hm(d.hora_llegada)}"></label></div>
+      <label>Día de llegada${opc('llega', [['0', 'El mismo día'], ['1', 'Al día siguiente']], d.llega_dia_siguiente ? '1' : '0')}</label>
+      <div class="fila">${c('aerolinea', 'Aerolínea', 'maxlength="60"')}${c('numero', 'Número', 'maxlength="20" placeholder="VY1301"')}</div>
+      <div class="fila">${c('localizador', 'Localizador', 'maxlength="40"')}${c('asiento', 'Asiento', 'maxlength="20"')}</div>
+      <label>Tipo${opc('ambito', [['nacional', 'Nacional'], ['schengen', 'Schengen'], ['internacional', 'Internacional']], d.ambito || 'nacional')}</label>
+      <label>Equipaje${opc('maleta', [['0', 'Solo mano'], ['1', 'Maleta facturada']], d.maleta_facturada ? '1' : '0')}</label>
+      <label>Viaje<select name="viaje_id"><option value="">Ninguno</option>${viajes.map(v => `<option value="${esc(v.id)}"${v.id === d.viaje_id ? ' selected' : ''}>${esc(v.emoji || '🧳')} ${esc(v.titulo)}</option>`).join('')}</select></label>
+      ${f ? '' : '<label>Billete (PDF o foto)<input name="archivos" type="file" accept="application/pdf,image/*,.pkpass" multiple></label>'}
+    </div>
+    <div class="acc"><button class="btn prim" data-guardar="vuelo" data-id="${esc(id || '')}">Guardar</button><button class="btn" data-cerrar>Cancelar</button>${f ? `<button class="btn" data-vuborra="${esc(id)}">🗑 Borrar</button>` : ''}</div>`);
+}
+async function guardaVuelo(id, boton) {
+  const fila = { origen: campo('origen'), destino: campo('destino'), fecha: fechaValida(campo('fecha')),
+    hora_salida: campo('hora_salida') || null, hora_llegada: campo('hora_llegada') || null, llega_dia_siguiente: elegido('llega') === '1',
+    aerolinea: campo('aerolinea') || null, numero: campo('numero') || null, localizador: campo('localizador') || null, asiento: campo('asiento') || null,
+    ambito: elegido('ambito') || 'nacional', maleta_facturada: elegido('maleta') === '1', viaje_id: campo('viaje_id') || null };
+  for (const k of ['origen', 'destino']) if (/^[a-z]{3}$/i.test(fila[k])) fila[k] = fila[k].toUpperCase();
+  if (fila.origen.length < 2 || fila.destino.length < 2) { alert('Escribe desde dónde sale y a dónde va.'); return; }
+  if (!fila.fecha) { alert('Pon el día del vuelo.'); return; }
+  const archivos = [...($('hojaIn').querySelector('[name="archivos"]')?.files || [])];
+  if (DEMO) { alert('En los datos de ejemplo no se guarda nada.'); return; }
+  boton.disabled = true;
+  // El id se decide aquí: si la conexión falla y se reintenta, no se duplica el vuelo.
+  const nuevo = id || crypto.randomUUID();
+  const { error } = await conReintento(() => id ? sb.from('vuelos').update(fila).eq('id', id) : sb.from('vuelos').upsert({ ...fila, id: nuevo, user_id: uid }));
+  boton.disabled = false;
+  if (error) return avisaFallo(error, 'guardar');
+  cierraHoja();
+  vuAviso(fila.fecha < HOY_S ? 'Vuelo guardado. Como ya ha pasado, no sale en la lista.' : 'Vuelo guardado.');
+  await cargar();
+  if (archivos.length) await subirBilletes(nuevo, archivos);
+}
+async function borraVuelo(id) {
+  const f = vuelos.find(x => x.id === id);
+  if (!f || !confirm(`¿Borrar el vuelo ${f.origen} → ${f.destino}${f.billetes.length ? ' y sus billetes' : ''}? No se puede deshacer.`)) return;
+  if (!(await escribe('vuelos', q => q.delete().eq('id', id), 'borrar'))) return;
+  if (!DEMO && f.billetes.length) await sb.storage.from('files').remove(f.billetes.map(b => b.path));
+  vuelos = vuelos.filter(x => x.id !== id);
+  cierraHoja(); vuAviso('Vuelo borrado.'); render();
+}
+async function subirBilletes(id, files) {
+  if (vuSubiendo || !files.length) return;
+  if (DEMO) { vuAviso('En los datos de ejemplo no se sube nada.', true); render(); return; }
+  const f = vuelos.find(x => x.id === id);
+  if (!f) { vuAviso('No encuentro ese vuelo: el billete no se ha subido.', true); render(); return; }
+  vuSubiendo = true; vuAviso('Subiendo el billete…'); render();
+  const fallos = []; let ok = 0;
+  for (const a of files) {
+    if (a.size > VU_MAX) { fallos.push(`${a.name} (pasa de 15 MB)`); continue; }
+    const path = `vuelos/${uid}/${id}/${Date.now()}-${nombreSeguro(a.name)}`;
+    const mime = a.type || (/\.pdf$/i.test(a.name) ? 'application/pdf' : 'application/octet-stream');
+    const up = await sb.storage.from('files').upload(path, a, { contentType: mime, upsert: false });
+    if (up.error) { fallos.push(`${a.name}: ${fallo(up.error)}`); continue; }
+    const billetes = [...f.billetes, { path, nombre: a.name.slice(0, 120), mime, size: a.size }];
+    const { error } = await conReintento(() => sb.from('vuelos').update({ billetes }).eq('id', id));
+    if (error) { await sb.storage.from('files').remove([path]); fallos.push(`${a.name}: ${fallo(error)}`); continue; }
+    f.billetes = billetes; ok++;
+  }
+  vuSubiendo = false;
+  vuAviso(fallos.length ? `${ok ? `Subidos ${ok}. ` : ''}No se pudo: ${fallos.join(' · ')}` : ok === 1 ? 'Billete subido.' : `Subidos ${ok} billetes.`, fallos.length > 0);
+  await cargar();
+}
+async function subeBilleteSuelto(files) {
+  if (!files.length || anSubiendo) return;
+  if (!DEMO) { vuAviso(`Subiendo ${files.length === 1 ? files[0].name : files.length + ' archivos'}…`); render(); }
+  await subirAnot(files, VU_TEMA);
+  vuAviso(anMensaje, anMal); render();
+}
 async function abreBillete(id, j, modo) {
   const f = vuelos.find(x => x.id === id), b = f?.billetes?.[j];
   if (!b) return;
+  if (DEMO) { alert('En los datos de ejemplo este billete no existe.'); return; }
+  if (modo === 'quitar') {
+    if (!confirm(`¿Quitar el billete «${b.nombre}»? No se puede deshacer.`)) return;
+    const billetes = f.billetes.filter(x => x.path !== b.path);
+    if (!(await escribe('vuelos', q => q.update({ billetes }).eq('id', id), 'quitar'))) return;
+    await sb.storage.from('files').remove([b.path]);
+    f.billetes = billetes; vuAviso('Billete quitado.'); render(); return;
+  }
   const w = modo === 'ver' ? window.open('', '_blank') : null;
   const { data, error } = await sb.storage.from('files').createSignedUrl(b.path, 600, modo === 'bajar' ? { download: b.nombre } : undefined);
   if (error || !data?.signedUrl) { w?.close(); alert('No se pudo abrir el billete: ' + (error?.message || 'sin enlace')); return; }
@@ -2041,11 +2137,11 @@ function anNombreCorto(n, tope) {
   const ext = /\.[a-z0-9]{1,8}$/i.exec(n)?.[0] || '';
   return n.slice(0, tope - ext.length) + ext;
 }
-async function subirAnot(files) {
+async function subirAnot(files, temaFijo) {
   if (anSubiendo || !files?.length) return;
   if (DEMO) { anAviso('En los datos de ejemplo no se sube nada.', true); return; }
   // Las barras separan el tema del archivo: en el nombre del tema no valen.
-  const tema = ($('anTemaNuevo')?.value || '').replace(/[\/\\]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || AN_GENERAL;
+  const tema = temaFijo || ($('anTemaNuevo')?.value || '').replace(/[\/\\]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || AN_GENERAL;
   const fallos = files.filter(f => f.size > AN_MAX).map(f => `${f.name} (pasa de 50 MB)`);
   const lista = files.filter(f => f.size <= AN_MAX);
   anSubiendo = true; if ($('anElegir')) $('anElegir').disabled = true;
@@ -2372,6 +2468,7 @@ $('contenido').addEventListener('submit', e => { if (e.target.id === 'capForm') 
 $('contenido').addEventListener('input', e => { if (e.target.id === 'ctBusca') { ctBusca = e.target.value; if ($('ctLista')) $('ctLista').innerHTML = htmlListaContactos(); } });
 $('contenido').addEventListener('input', e => { if (e.target.id === 'elBusca') { elBusca = e.target.value; if ($('elLista')) $('elLista').innerHTML = htmlListaEnlaces(); } });
 $('contenido').addEventListener('change', e => {
+  if (e.target.id === 'vuArchivo') { const fs = [...e.target.files]; e.target.value = ''; if (vuDestino) subirBilletes(vuDestino, fs); else subeBilleteSuelto(fs); return; }
   if (e.target.id !== 'prArchivo' && e.target.id !== 'anArchivo') return;
   const fs = [...e.target.files], deAnot = e.target.id === 'anArchivo'; e.target.value = '';
   if (deAnot) subirAnot(fs); else subirPr(fs);
@@ -2532,7 +2629,7 @@ function render() {
   if (foco && ['capNombre', 'capTarea', 'capFecha', 'prProyecto', 'prNotas', 'anTemaNuevo'].includes(foco)) $(foco)?.focus();
   // La caja de buscar de Contactos o de Enlaces se vuelve a crear: recupera el foco con el cursor al final.
   if ((foco === 'ctBusca' || foco === 'elBusca') && $(foco)) { const b = $(foco); b.focus(); try { b.setSelectionRange(b.value.length, b.value.length); } catch {} }
-  if (vista === 'anotaciones') anotMiniaturas();
+  if (vista === 'anotaciones' || vista === 'vuelos') anotMiniaturas();
   pintaStats(); pintaParte(); pintaEstado();
 }
 
@@ -2816,11 +2913,14 @@ $('hoja').addEventListener('click', e => {
   if (cb2) return borraCap(cb2.dataset.capborra);
   const cb3 = e.target.closest('[data-ctborra]');
   if (cb3) return borraContacto(cb3.dataset.ctborra);
+  const vb = e.target.closest('[data-vuborra]');
+  if (vb) return borraVuelo(vb.dataset.vuborra);
   const cb4 = e.target.closest('[data-elborra]');
   if (cb4) return borraEnlace(cb4.dataset.elborra);
   const s = e.target.closest('[data-guardar]');
   if (s) {
     const que = s.dataset.guardar;
+    if (que === 'vuelo') return guardaVuelo(s.dataset.id || null, s);
     if (que === 'cap') return guardaCap(s.dataset.id);
     if (que === 'contacto') return guardaContacto(s.dataset.id || null);
     if (que === 'enlace') return guardaEnlace(s.dataset.id || null);
@@ -2887,6 +2987,11 @@ $('contenido').addEventListener('click', e => {
   if (vs) { viajeSel = vs.dataset.vjsel; localStorage.setItem('fh_tab_viaje', viajeSel); render(); return; }
   const vp = t.closest('[data-vjpend]');
   if (vp) return marcaPendViaje(vp.dataset.vjpend);
+  if (t.closest('[data-vunuevo]')) return hojaVuelo(null);
+  const ve = t.closest('[data-vuedit]');
+  if (ve) return hojaVuelo(ve.dataset.vuedit);
+  const vz = t.closest('[data-vusube]');
+  if (vz) { vuDestino = vz.dataset.vusube; $('vuArchivo')?.click(); return; }
   const bi = t.closest('[data-billete]');
   if (bi) return abreBillete(bi.dataset.billete, Number(bi.dataset.j), bi.dataset.modo);
   if (t.closest('#encargarBtn')) return formEncargo();
