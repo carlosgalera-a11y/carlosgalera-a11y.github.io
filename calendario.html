@@ -659,8 +659,11 @@
   .secciones button:hover { color: var(--ink); border-color: var(--line-hover); }
   .secciones button.on { color: var(--indigo); border-color: var(--indigo); background: var(--indigo-soft); }
   .secciones button[hidden], .mas-grid button[hidden] { display: none; }
-  /* En tablet y ordenador las secciones caben todas a la vista: en varias líneas, sin deslizar */
-  @media (min-width: 761px) { .secciones { flex-wrap: wrap; overflow: visible; } }
+  /* En tablet y ordenador, a la vista solo las de diario; «Más» despliega el resto (y la elegida se ve siempre) */
+  @media (min-width: 761px) {
+    .secciones { flex-wrap: wrap; overflow: visible; }
+    .secciones:not(.todas) button.sec2:not(.on) { display: none; }
+  }
 
   /* Leyenda y filtros, más discretos */
   .leyenda { margin-bottom: 12px; }
@@ -729,7 +732,22 @@
   .b-card[hidden] { display: none; }
   .b-card h2 { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
   .b-hoy { background: linear-gradient(140deg, var(--indigo-soft), var(--card) 65%); }
-  .b-chat .hm-log { min-height: 120px; }
+  .b-chat .hm-log { min-height: 0; }
+  /* Peticiones a Claude: de un vistazo, qué está en marcha y qué ha salido */
+  .pet { border-top: 1px solid var(--line); }
+  .pet:first-of-type { border-top: none; }
+  .pet summary { display: flex; align-items: flex-start; gap: 9px; padding: 9px 2px; cursor: pointer; list-style: none; border-radius: 9px; }
+  .pet summary::-webkit-details-marker { display: none; }
+  .pet summary:hover { background: var(--seg-bg); }
+  .pet summary:focus-visible { outline: 2px solid var(--indigo); }
+  .pet-t { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .pet-t small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pet[open] .pet-t small.res { display: none; }
+  .pet-e { flex: none; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: var(--seg-bg); color: var(--muted); }
+  .pet-e.marcha { background: var(--ev-work-bg); color: var(--ev-work-fg); }
+  .pet-e.hecha { background: var(--ev-fitness-bg); color: var(--ev-fitness-fg); }
+  .pet-d { font-size: 13px; color: var(--ink); padding: 0 2px 10px; overflow-wrap: anywhere; }
+  .pet-d p { margin: 0 0 5px; } .pet-d a { color: var(--indigo); font-weight: 600; }
   .b-hoy-cab { display: flex; align-items: flex-start; gap: 10px; }
   .b-hoy-cab > div { flex: 1; }
   .b-saludo { font-size: 12.5px; color: var(--muted); font-weight: 600; }
@@ -804,7 +822,7 @@
   @media (max-width: 760px) {
     .bento { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
     .b-col, .b-c3 { display: contents; }
-    .b-hoy, .b-crono { order: 1; } .b-semana { order: 2; } .b-tareas { order: 3; } .b-prox { order: 4; }
+    .b-hoy, .b-pet, .b-crono { order: 1; } .b-semana { order: 2; } .b-tareas { order: 3; } .b-prox { order: 4; }
     .b-chat { order: 5; } .b-viaje { order: 6; } .b-encargo { order: 7; } .b-atajos { order: 8; }
     .b-card { padding: 14px; border-radius: 18px; }
     .b-fecha { font-size: 22px; }
@@ -935,18 +953,19 @@
       <button data-v="inicio"><i>✨</i>Inicio</button>
       <button data-v="crono"><i>🧭</i>Cronograma</button>
       <button data-v="tareas"><i>🗂️</i>Tareas y proyectos</button>
-      <button data-v="resumen"><i>🏠</i>Resumen</button>
+      <button data-v="resumen" class="sec2"><i>🏠</i>Resumen</button>
       <button data-v="viajes"><i>✈️</i>Viajes</button>
-      <button data-v="cuaderno"><i>📔</i>Cuaderno</button>
-      <button data-v="vuelos"><i>🛫</i>Vuelos</button>
+      <button data-v="cuaderno" class="sec2"><i>📔</i>Cuaderno</button>
+      <button data-v="vuelos" class="sec2"><i>🛫</i>Vuelos</button>
       <button data-v="cap"><i>🩺</i>Pendientes CAP</button>
-      <button data-v="proyectos"><i>🧩</i>Proyectos</button>
-      <button data-v="egs"><i>🏢</i>Tareas EGS</button>
-      <button data-v="contactos"><i>👤</i>Contactos</button>
-      <button data-v="anotaciones"><i>📎</i>Anotaciones y documentos</button>
-      <button data-v="enlaces"><i>🔗</i>Enlaces</button>
-      <button data-v="podcast"><i>🎧</i>Podcast</button>
+      <button data-v="proyectos" class="sec2"><i>🧩</i>Proyectos</button>
+      <button data-v="egs" class="sec2"><i>🏢</i>Tareas EGS</button>
+      <button data-v="contactos" class="sec2"><i>👤</i>Contactos</button>
+      <button data-v="anotaciones" class="sec2"><i>📎</i>Anotaciones y documentos</button>
+      <button data-v="enlaces" class="sec2"><i>🔗</i>Enlaces</button>
+      <button data-v="podcast" class="sec2"><i>🎧</i>Podcast</button>
       <button data-v="agentes" id="segAgentes" hidden><i>🤖</i>Agentes</button>
+      <button type="button" id="segMas" aria-expanded="false" aria-controls="segSecciones">Más ▾</button>
     </div>
   </nav>
 
@@ -1001,6 +1020,7 @@
     <div class="bento">
       <div class="b-col b-c1">
       <section class="b-card b-hoy" id="bHoy"></section>
+      <section class="b-card b-pet" id="bPet" hidden></section>
       <section class="b-card b-crono" id="bCrono" hidden></section>
       <section class="b-card b-chat">
         <h2>💬 Hermes <span class="b-motor" id="hmMotor"></span></h2>
@@ -1605,6 +1625,11 @@ function pintaNav() {
   document.body.classList.toggle('en-cal', VISTAS_CAL.includes(modo));
   const m = $('marcaDia'); if (m) m.textContent = HOY.getDate();
 }
+$('segMas').onclick = () => {
+  const abre = $('segSecciones').classList.toggle('todas');
+  $('segMas').textContent = abre ? 'Menos ▴' : 'Más ▾';
+  $('segMas').setAttribute('aria-expanded', abre);
+};
 document.fonts?.ready.then(traePestana); // al cargar la tipografía cambian los anchos
 
 async function render() {
@@ -1623,7 +1648,7 @@ async function render() {
   $('vistaCrono').style.display = esCrono() ? '' : 'none';
   document.body.classList.toggle('en-inicio', modo === 'inicio');
   $('vistaInicio').style.display = modo === 'inicio' ? '' : 'none';
-  if (modo === 'inicio') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; $('vistaResumen').style.display = 'none'; $('vistaViajes').style.display = 'none'; $('vistaPodcast').style.display = 'none'; pintaInicio(); pintaCronoInicio(); pintaParte(); $('estado').style.display = uid ? 'none' : 'block'; $('estado').textContent = uid ? '' : 'Sin sesión: se ven los turnos, pero no tus eventos ni tareas de FileHub.'; return; }
+  if (modo === 'inicio') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; $('vistaResumen').style.display = 'none'; $('vistaViajes').style.display = 'none'; $('vistaPodcast').style.display = 'none'; pintaInicio(); pintaPeticiones(); pintaCronoInicio(); pintaParte(); $('estado').style.display = uid ? 'none' : 'block'; $('estado').textContent = uid ? '' : 'Sin sesión: se ven los turnos, pero no tus eventos ni tareas de FileHub.'; return; }
   $('vistaResumen').style.display = esIncrustada() ? '' : 'none';
   $('vistaViajes').style.display = modo === 'viajes' ? '' : 'none';
   $('vistaPodcast').style.display = modo === 'podcast' ? '' : 'none';
@@ -2867,7 +2892,7 @@ async function cargarCrono() {
   if (!uid) { crono = { proyectos: [], tarjetas: [], horas: {}, sueltas: [] }; return; }
   const [p, t, h, s] = await Promise.all([
     sb.from('board_projects').select('id,name,identifier,color').order('created_at'),
-    sb.from('board_issues').select('id,project_id,seq,title,description,state,priority,label,due_date,sort').neq('state', 'cancelled'),
+    sb.from('board_issues').select('id,project_id,seq,title,description,state,priority,label,due_date,sort,created_at,updated_at').neq('state', 'cancelled'),
     sb.from('calendar_events').select('id,start_date,end_date').like('id', 'crono_%'),
     sb.from('tasks').select('id,title,category,priority,due_date,completed,para').eq('user_id', uid).eq('completed', false).gte('due_date', ATRAS_DESDE).order('due_date').limit(60),
   ]);
@@ -2980,10 +3005,44 @@ function pintaCrono() {
     ${cuerpo || '<div class="cr-vacio">No hay tarjetas pendientes. Se crean en Proyectos → Tablero; las que tienen fecha salen aquí por día.</div>'}
     <div class="cr-pie vnav"><button type="button" class="btn" data-v="proyectos">🧩 Abrir Proyectos</button></div>`;
 }
+// En Inicio: lo que Carlos le ha pedido a Claude. Son las tarjetas del proyecto «Peticiones a Claude»
+// del tablero; las escribe y las cierra Claude. Primero lo que está en marcha y luego lo último hecho.
+const PROY_CLAUDE = 'proj-claude';
+const PET_EST = { in_progress: ['En marcha', 'marcha'], done: ['Hecha', 'hecha'] };
+const petEnlaces = l => l.split(/(https?:\/\/[^\s<>"']+[^\s<>"'.,;:)])/).map((x, i) => i % 2 ? `<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(x.replace(/^https?:\/\//, ''))}</a>` : esc(x)).join('');
+function pintaPeticiones() {
+  const c = $('bPet');
+  const todas = uid ? crono.tarjetas.filter(t => t.project_id === PROY_CLAUDE) : [];
+  c.hidden = !todas.length;
+  if (!todas.length) { c.innerHTML = ''; return; }
+  const cuando = t => String(t.updated_at || t.created_at || '');
+  const abiertas = todas.filter(t => t.state !== 'done').sort((a, b) => (b.state === 'in_progress') - (a.state === 'in_progress') || cuando(b).localeCompare(cuando(a)));
+  const hechas = todas.filter(t => t.state === 'done').sort((a, b) => cuando(b).localeCompare(cuando(a)));
+  const lista = [...abiertas.slice(0, 5), ...hechas.slice(0, 3)];
+  const abiertos = new Set([...c.querySelectorAll('.pet[open]')].map(d => d.dataset.pet));
+  c.innerHTML = `<h2>🤖 Peticiones a Claude <span class="b-motor">${abiertas.length ? `${abiertas.length} sin terminar` : 'todo hecho'}</span></h2><div>${lista.map(t => {
+    const [txt, cl] = PET_EST[t.state] || ['En cola', ''];
+    const lineas = String(t.description || '').split('\n').map(l => l.trim()).filter(Boolean);
+    const res = (lineas.find(l => /^Resultado:/i.test(l)) || '').replace(/^Resultado:\s*/i, '');
+    return `<details class="pet" data-pet="${esc(t.id)}"${abiertos.has(t.id) ? ' open' : ''}><summary><span class="pet-t">${esc(t.title)}${res ? `<small class="res">${esc(res)}</small>` : ''}</span><span class="pet-e ${cl}">${txt}</span></summary>
+      <div class="pet-d">${lineas.map(l => `<p>${petEnlaces(l)}</p>`).join('') || '<p>Sin más detalle.</p>'}</div></details>`;
+  }).join('')}</div>${todas.length > lista.length ? `<button class="btn b-mini" type="button" id="petTodas">Ver las ${todas.length} ›</button>` : ''}`;
+}
+$('bPet').addEventListener('click', e => {
+  if (!e.target.closest('#petTodas')) return;
+  cronoProy = PROY_CLAUDE; cronoHechas = true; cambiaModo('tareas');
+});
+// Al volver a la pestaña con Inicio abierto, se releen las peticiones: así el estado está al día sin tocar ⟳.
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || modo !== 'inicio' || !uid) return;
+  await cargarCrono();
+  if (modo === 'inicio' && !crono.fallo) { pintaPeticiones(); pintaCronoInicio(); }
+});
+
 // En Inicio: lo del primer día con tarjetas pendientes (hoy, o el siguiente).
 function pintaCronoInicio() {
   const c = $('bCrono');
-  const pend = uid ? crono.tarjetas.filter(t => t.state !== 'done' && t.due_date && t.due_date >= HOY_S).sort(crOrden) : [];
+  const pend = uid ? crono.tarjetas.filter(t => t.project_id !== PROY_CLAUDE && t.state !== 'done' && t.due_date && t.due_date >= HOY_S).sort(crOrden) : [];
   c.hidden = !pend.length;
   if (!pend.length) { c.innerHTML = ''; return; }
   const dia = pend[0].due_date, suyas = pend.filter(t => t.due_date === dia);
