@@ -817,6 +817,10 @@
   .secciones button i, .mas-grid button i, .b-atj button i, #tabbar button i { display: inline-flex; }
   .b-card h2 .ic { color: var(--indigo); width: 17px; height: 17px; }
   .acciones .ic { width: 18px; height: 18px; }
+  #fijaBtn[aria-pressed="true"], #fijaBtn[aria-pressed="true"]:hover { background: var(--indigo); border-color: var(--indigo); color: var(--on-accent); }
+  #fijaBtn[aria-pressed="true"].falla { background: transparent; border-color: #f59e0b; color: #f59e0b; }
+  #fijaMsg { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 90; width: max-content; max-width: calc(100vw - 32px);
+    padding: 12px 16px; border-radius: 14px; background: #131b2e; color: #f8fafc; border: 1px solid #334155; font-size: 14px; font-weight: 600; line-height: 1.4; }
   /* Cabecera de la portada: el día y la semana sobre un paisaje (de día o de noche, según el tema) */
   .b-hero {
     grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center;
@@ -972,6 +976,7 @@
       </div>
       <div class="acciones">
         <button id="recargarBtn" class="btn icono" title="Actualizar: vuelve a leer tus eventos y tareas (por ejemplo, los que acabas de apuntar por Telegram)" aria-label="Actualizar"><i data-ic="refrescar"></i></button>
+        <button id="fijaBtn" class="btn icono" aria-pressed="false" title="Pantalla siempre encendida" aria-label="Pantalla siempre encendida"><i data-ic="pantalla"></i></button>
         <button id="temaBtn" class="btn icono" title="Cambiar tema (auto / claro / oscuro)" aria-label="Cambiar tema">🌗</button>
       </div>
     </div>
@@ -1372,6 +1377,7 @@ const ICONOS = {
   archivo: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>`,
   imagen: `<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>`,
   pres: `<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>`,
+  pantalla: `<path d="M12 17v4"/><path d="M8 21h8"/><rect width="20" height="14" x="2" y="3" rx="2"/><circle cx="12" cy="10" r="2.5"/>`,
   refrescar: `<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>`,
   atajos: `<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>`,
   aviso: `<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>`,
@@ -3344,6 +3350,85 @@ document.addEventListener('visibilitychange', () => {
     marcaCarga(); recargar();
   }
 });
+
+// ── PANTALLA SIEMPRE ENCENDIDA ─────────────────────────────────────────────
+// Para dejar el calendario fijo en una pantalla (la tableta conectada al ordenador).
+// Se enciende con el botón de la cabecera o abriendo /?pantalla=1 y se recuerda en ese
+// navegador. Encendida: pide que la pantalla no se apague, relee los datos cada 5 min y
+// recarga la página al cambiar de día o al publicarse una versión nueva. El navegador solo
+// lo permite con la página a la vista, y suelta el bloqueo al ocultarla: se vuelve a pedir.
+if (!INCRUSTADA) {
+  const btn = $('fijaBtn'), CLAVE = 'fh_cal_fija';
+  const q = new URLSearchParams(location.search);
+  if (q.has('pantalla')) {
+    localStorage.setItem(CLAVE, q.get('pantalla') === '0' ? '0' : '1');
+    q.delete('pantalla');
+    history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '') + location.hash);
+  }
+  let fija = localStorage.getItem(CLAVE) === '1', bloqueo = null, pidiendo = false, version = null, ultimoToque = Date.now(), quitaMsg = 0;
+  const pinta = () => {
+    const falla = fija && !bloqueo && document.visibilityState === 'visible' && !pidiendo;
+    btn.setAttribute('aria-pressed', fija);
+    btn.classList.toggle('falla', falla);
+    btn.title = !fija ? 'Pantalla siempre encendida: apagado' : falla ? 'El navegador no deja mantener la pantalla encendida' : 'Pantalla siempre encendida: activado';
+  };
+  const avisa = t => {
+    let m = $('fijaMsg');
+    if (!m) { m = document.createElement('div'); m.id = 'fijaMsg'; m.setAttribute('role', 'status'); document.body.append(m); }
+    m.textContent = t;
+    clearTimeout(quitaMsg); quitaMsg = setTimeout(() => m.remove(), 6000);
+  };
+  const despierta = async () => {
+    if (!fija || bloqueo || pidiendo || document.visibilityState !== 'visible' || !navigator.wakeLock) { pinta(); return; }
+    pidiendo = true;
+    try {
+      const b = await navigator.wakeLock.request('screen');
+      if (fija) { bloqueo = b; b.addEventListener('release', () => { if (bloqueo === b) bloqueo = null; pinta(); }); }
+      else b.release();
+    } catch { /* ahorro de batería o sin permiso: se reintenta cada minuto y al tocar */ }
+    pidiendo = false;
+    pinta();
+  };
+  btn.onclick = async () => {
+    fija = !fija;
+    localStorage.setItem(CLAVE, fija ? '1' : '0');
+    if (!fija) { const b = bloqueo; bloqueo = null; b?.release(); pinta(); avisa('Pantalla siempre encendida: apagado.'); return; }
+    await despierta();
+    avisa(bloqueo ? 'Activado. La pantalla no se apagará mientras el calendario esté a la vista.'
+      : 'Este navegador no deja mantener la pantalla encendida. Prueba con Chrome o Edge, o quita el ahorro de batería.');
+  };
+  // Nunca se recarga a media tarea: hacen falta 2 minutos sin tocar nada, sin texto a medias, sin ficha abierta y sin audio.
+  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchmove']) document.addEventListener(ev, () => { ultimoToque = Date.now(); if (ev === 'pointerdown' && !btn.matches(':hover')) despierta(); }, { passive: true, capture: true });
+  const libre = () => {
+    if (Date.now() - ultimoToque < 120000 || recargando) return false;
+    const docs = [document];
+    try { if (esIncrustada() && $('resumenFrame')?.contentDocument) docs.push($('resumenFrame').contentDocument); } catch { /* aún cargando */ }
+    return docs.every(d => !d.querySelector('#hoja.on, .sheet.open, dialog[open]')
+      && !/^(INPUT|TEXTAREA|SELECT)$/.test(d.activeElement?.tagName || '')
+      && ![...d.querySelectorAll('textarea, input:not([type]), input[type=text], input[type=search]')].some(i => i.offsetParent && i.value !== i.defaultValue)
+      && ![...d.querySelectorAll('audio, video')].some(a => !a.paused && !a.ended));
+  };
+  const recargaPagina = async () => { try { await fetch(location.href, { cache: 'reload' }); } catch { return; } location.reload(); }; // sin conexión no se recarga: se quedaría en blanco
+  const vuelta = async () => {
+    if (!fija || document.visibilityState !== 'visible') return;
+    despierta();
+    if (!libre()) return;
+    if (ymd(new Date()) !== HOY_S) { recargaPagina(); return; }
+    if (Date.now() - ultimaCarga < 5 * 60000) return;
+    marcaCarga();
+    try {
+      const t = await (await fetch('/sw.js?v=' + Date.now(), { cache: 'no-store' })).text();
+      const v = (t.match(/CACHE_VERSION\s*=\s*'([^']+)'/) || [])[1];
+      if (v && version && v !== version) { recargaPagina(); return; }
+      if (v) version = v;
+    } catch { return; } // sin conexión: se deja lo que hay en pantalla
+    if (!esIncrustada()) recargar(); // las vistas incrustadas ya se releen solas
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') despierta(); });
+  setInterval(vuelta, 60000);
+  fetch('/sw.js?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { version = (t.match(/CACHE_VERSION\s*=\s*'([^']+)'/) || [])[1] || null; }).catch(() => {});
+  despierta();
+}
 
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, select, textarea')) return;
