@@ -27,6 +27,15 @@
     if (/access_token=|error_description=/.test(location.hash)) location.replace('https://calendario.win/' + location.hash);
     else location.replace('https://calendario.win/');
   })();
+  // ?work=1: es la parte «Mío» de Work (calendario.win), dentro de su marco. Work pone el menú, la cabecera y
+  // el aspecto (work.css). Abierta suelta en calendario.win, lleva a Work con la misma vista.
+  (function () {
+    var q = new URLSearchParams(location.search), suelta = window.top === window;
+    if (!suelta && q.get('work') === '1') {
+      document.documentElement.classList.add('work');
+      ['/work-base.css', '/work.css'].forEach(function (u) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l); });
+    } else if (suelta && location.hostname === 'calendario.win' && q.get('solo') !== '1') location.replace('/' + location.search + location.hash);
+  })();
   // ?solo=1: incrustada en la tablet (tablet.html → «Tareas y proyectos»), sin cabecera ni barras.
   if (new URLSearchParams(location.search).get('solo') === '1') document.documentElement.classList.add('incrustada');
   // Tema: 'auto' (sistema) | 'light' | 'dark'. Se aplica antes de pintar para no
@@ -66,6 +75,7 @@
     --ev-work-bg: #fef3c7;     --ev-work-fg: #b45309;     --ev-work-dot: #f59e0b;
     --ev-fitness-bg: #d1fae5;  --ev-fitness-fg: #047857;  --ev-fitness-dot: #10b981;
     --ev-trip-bg: #cffafe;     --ev-trip-fg: #0e7490;     --ev-trip-dot: #06b6d4;
+    --ev-equipo-bg: #e0ecff;   --ev-equipo-fg: #1d4ed8;
     --ev-guardia-bg: #fee2e2;  --ev-guardia-fg: #b91c1c;  --ev-guardia-dot: #ef4444;
     /* Prioridades */
     --prio-high: #ef4444; --prio-medium: #f59e0b; --prio-low: #94a3b8;
@@ -94,6 +104,7 @@
     --ev-work-bg: #3a2c12;     --ev-work-fg: #fcd34d;     --ev-work-dot: #f59e0b;
     --ev-fitness-bg: #10322a;  --ev-fitness-fg: #6ee7b7;  --ev-fitness-dot: #4edea3;
     --ev-trip-bg: #113240;     --ev-trip-fg: #67e8f9;     --ev-trip-dot: #22d3ee;
+    --ev-equipo-bg: #172c54;   --ev-equipo-fg: #93c5fd;
     --ev-guardia-bg: #3a1c1f;  --ev-guardia-fg: #fca5a5;  --ev-guardia-dot: #f87171;
     --prio-high: #f87171; --prio-medium: #fbbf24; --prio-low: #64748b;
     color-scheme: dark;
@@ -1021,6 +1032,7 @@
       <button data-f="mias">Mías</button>
       <button data-f="comunes">👥 Común</button>
       <button data-f="montse">Montse</button>
+      <button data-f="equipo" hidden>Equipo</button>
     </div>
     <span class="chip chip-turno"><span class="dot" style="background:var(--red)"></span> Urgencias tarde 13–20</span>
     <span class="chip chip-turno"><span class="dot" style="background:var(--green)"></span> Agenda mañana 8–15</span>
@@ -1080,6 +1092,7 @@
       </div>
       <div class="b-col b-c2">
       <section class="b-card b-tareas"><h2><i data-ic="check"></i>Tareas</h2><div id="bTareas"></div></section>
+      <section class="b-card b-equipo" id="bEquipo" hidden></section>
       <section class="b-card b-encargo">
         <h2><i data-ic="agentes"></i>Encargar a un agente</h2>
         <form id="bEncForm" class="b-enc">
@@ -1333,6 +1346,8 @@
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+// Lo del equipo (reuniones, mis tareas, plazos) que manda Work: se enseña en el calendario, pero no se guarda aquí.
+let equipo = null;
 const SUPABASE_URL = 'https://igvadjgjpyuvzailjqwg.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlndmFkamdqcHl1dnphaWxqcXdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0NDI3MTAsImV4cCI6MjA4ODAxODcxMH0.eAqKCHDzrkvMTseaBP0I_JICP1owX60-cp3agYqRz4Q';
 // Mismo proyecto y storage por defecto que la webapp → en el MISMO dominio la sesión se comparte sola.
@@ -1510,9 +1525,10 @@ const TIPO_EV = {
   work:     { bg: 'var(--ev-work-bg)',     fg: 'var(--ev-work-fg)',     dot: 'var(--ev-work-dot)' },
   fitness:  { bg: 'var(--ev-fitness-bg)',  fg: 'var(--ev-fitness-fg)',  dot: 'var(--ev-fitness-dot)' },
   trip:     { bg: 'var(--ev-trip-bg)',     fg: 'var(--ev-trip-fg)',     dot: 'var(--ev-trip-dot)' },
+  equipo:   { bg: 'var(--ev-equipo-bg)', fg: 'var(--ev-equipo-fg)', dot: 'var(--ev-equipo-fg)' },
   guardia:  { bg: 'var(--ev-guardia-bg)',  fg: 'var(--ev-guardia-fg)',  dot: 'var(--ev-guardia-dot)' },
 };
-const estiloEv = ev => /guardia/i.test(ev.title || '') ? TIPO_EV.guardia : (TIPO_EV[ev.type] || TIPO_EV.personal);
+const estiloEv = ev => ev.equipo ? TIPO_EV.equipo : /guardia/i.test(ev.title || '') ? TIPO_EV.guardia : (TIPO_EV[ev.type] || TIPO_EV.personal);
 const PRIO = { high: 'var(--prio-high)', medium: 'var(--prio-medium)', low: 'var(--prio-low)' };
 const prioTxt = { high: 'alta', medium: 'media', low: 'baja' };
 
@@ -1550,11 +1566,13 @@ let filtro = localStorage.getItem('fh_cal_filtro') || 'todas';
 const deMontse = x => x.user_id === UID_MONTSE || x.para === 'montse';
 const pasaFiltro = x => filtro === 'mias' ? (uid === UID_MONTSE ? deMontse(x) : x.user_id === uid && x.para !== 'montse')
   : filtro === 'comunes' ? !!x.shared && x.para !== 'montse'
-  : filtro === 'montse' ? deMontse(x) : true;
+  : filtro === 'montse' ? deMontse(x) : filtro !== 'equipo';
 function pintaFiltro() {
+  if (filtro === 'equipo' && !EN_WORK) filtro = 'todas'; // ese filtro solo existe dentro de Work
   if (uid === UID_MONTSE && filtro === 'montse') filtro = 'mias'; // para Montse, «Mías» ya es su calendario
   document.querySelectorAll('#segFiltro button').forEach(b => {
     b.classList.toggle('on', b.dataset.f === filtro);
+    if (b.dataset.f === 'equipo') b.hidden = !equipo;
     if (b.dataset.f === 'montse') b.style.display = uid === UID_MONTSE ? 'none' : '';
   });
 }
@@ -1567,7 +1585,8 @@ $('segFiltro').addEventListener('click', e => {
 });
 pintaFiltro();
 
-const evDelDia = f => eventos.filter(e => (e.start_date || '').slice(0, 10) === f && pasaFiltro(e));
+const evDelDia = f => [...eventos.filter(e => (e.start_date || '').slice(0, 10) === f && pasaFiltro(e)), ...evEquipo().filter(e => e.start_date.slice(0, 10) === f)]
+  .sort((a, b) => (a.start_date || '').localeCompare(b.start_date || ''));
 const taDelDia = f => tareas.filter(t => (t.due_date || '').slice(0, 10) === f && pasaFiltro(t));
 const horaDe = e => (e.start_date || '').length > 10 ? (e.start_date || '').slice(11, 16) : '';
 
@@ -1647,6 +1666,15 @@ if (EN_CALWIN && !new URLSearchParams(location.search).get('vista')) modo = 'ini
 if (new URLSearchParams(location.search).get('vista') === 'inicio') modo = 'inicio';
 // Incrustada en la tablet solo existe el apartado de tareas: nunca abre la portada ni recuerda otra vista.
 const INCRUSTADA = document.documentElement.classList.contains('incrustada');
+const EN_WORK = document.documentElement.classList.contains('work');
+const VISTAS_WORK = ['inicio', 'resumen', 'mes', 'semana', 'tres', 'dia', 'crono', 'tareas', 'podcast', 'viajes', 'cuaderno', 'vuelos', 'egs', 'cap', 'proyectos', 'contactos', 'anotaciones', 'enlaces', 'agentes'];
+// «cal» = la última vista de días que usaste
+const vistaWork = v => v === 'cal' ? (['mes', 'semana', 'tres', 'dia'].includes(localStorage.getItem('fh_cal_ultcal')) ? localStorage.getItem('fh_cal_ultcal') : innerWidth < 760 ? 'tres' : 'mes') : VISTAS_WORK.includes(v) ? v : 'inicio';
+if (EN_WORK) modo = vistaWork(new URLSearchParams(location.search).get('vista'));
+const aWork = m => { if (EN_WORK) parent.postMessage({ work: 1, ...m }, location.origin); };
+const evEquipo = () => equipo && (filtro === 'todas' || filtro === 'mias' || filtro === 'equipo') ? equipo.eventos.map(e => ({
+  id: 'eq-' + e.tipo + e.id, title: e.titulo, start_date: e.fecha + (e.hora ? 'T' + e.hora : ''), type: 'equipo', user_id: null, equipo: e })) : [];
+const enlaceEq = e => e.equipo ? ` data-eq="${esc(e.equipo.enlace)}"${e.equipo.tipo === 'task' ? ` data-eqt="${Number(e.equipo.id)}"` : ''} role="link" tabindex="0" title="Del equipo"` : '';
 if (INCRUSTADA) modo = new URLSearchParams(location.search).get('vista') === 'crono' ? 'crono' : 'tareas';
 // calendario.html?vista=agentes&ver=resultados abre la vista Agentes en su pestaña interna «Resultados agentes».
 const VER_AGENTES = new URLSearchParams(location.search).get('ver') === 'resultados' ? '?ver=resultados' : '';
@@ -1897,9 +1925,9 @@ $('parteVoz').onclick = () => {
 addEventListener('pagehide', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
 
 // Abierto por defecto; si lo plegaste, se queda plegado en este navegador.
-$('parteCard').open = localStorage.getItem('fh_cal_parte') !== 'cerrado';
+$('parteCard').open = localStorage.getItem('fh_cal_parte') !== 'cerrado' && !(EN_WORK && localStorage.getItem('fh_cal_parte') !== 'abierto-work');
 $('parteCard').addEventListener('toggle', () => {
-  localStorage.setItem('fh_cal_parte', $('parteCard').open ? 'abierto' : 'cerrado');
+  localStorage.setItem('fh_cal_parte', $('parteCard').open ? (EN_WORK ? 'abierto-work' : 'abierto') : 'cerrado');
 });
 
 // ── Vista Resumen ──────────────────────────────────────────────────────────
@@ -2481,7 +2509,7 @@ function renderMes(start) {
       ${chipsViajeMes(fecha)}
       ${evs.slice(0, 3).map(e => {
         const s = estiloEv(e), h = horaDe(e);
-        return `<span class="ev" style="background:${s.bg};color:${s.fg}"><span class="dot" style="background:${s.dot}"></span>${badgeQuien(e)}<span class="t">${h ? h + ' ' : ''}${esc(e.title)}</span>${e.user_id === uid ? `<b class="x" data-id="${e.id}" title="Eliminar">×</b>` : ''}</span>`;
+        return `<span class="ev"${enlaceEq(e)} style="background:${s.bg};color:${s.fg}"><span class="dot" style="background:${s.dot}"></span>${badgeQuien(e)}<span class="t">${h ? h + ' ' : ''}${esc(e.title)}</span>${e.user_id === uid ? `<b class="x" data-id="${e.id}" title="Eliminar">×</b>` : ''}</span>`;
       }).join('')}
       ${evs.length > 3 ? `<span class="masmini">+${evs.length - 3} más</span>` : ''}
       ${planesDelDia(fecha).slice(0, 2).map(p => `<span class="ev plan" title="Plan sugerido"><span class="t">🎭 ${p.hora ? p.hora + ' ' : ''}${esc(p.titulo)}</span></span>`).join('')}
@@ -2521,7 +2549,7 @@ function renderCols() {
         ${filasViajeCol(fecha)}
         ${evs.length ? evs.map(e => {
           const s = estiloEv(e), h = horaDe(e);
-          return `<div class="fila-ev" style="background:${s.bg};color:${s.fg}">
+          return `<div class="fila-ev"${enlaceEq(e)} style="background:${s.bg};color:${s.fg}">
             <span class="hora">${h || '—'}</span>${badgeQuien(e)}<span class="t">${esc(e.title)}</span>
             ${e.user_id === uid ? `<button class="x" data-id="${e.id}" title="Eliminar">×</button>` : ''}</div>`;
         }).join('') : enViaje ? '' : '<div class="vacio">Sin eventos</div>'}
@@ -2663,7 +2691,21 @@ $('encEnviar').onclick = async () => {
 const DOW_LARGO = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 function filaEvB(e) {
   const s = estiloEv(e), h = horaDe(e);
-  return `<div class="fila-ev" style="background:${s.bg};color:${s.fg}"><span class="hora">${h || '—'}</span>${badgeQuien(e)}<span class="t">${esc(e.title)}</span></div>`;
+  return `<div class="fila-ev"${enlaceEq(e)} style="background:${s.bg};color:${s.fg}"><span class="hora">${h || '—'}</span>${badgeQuien(e)}<span class="t">${esc(e.title)}</span></div>`;
+}
+// Casilla «Equipo» (solo dentro de Work): mis tareas del equipo, la próxima reunión y lo que hay sin leer.
+function pintaEquipo() {
+  const c = $('bEquipo');
+  c.hidden = !equipo;
+  if (!equipo) return;
+  const r = equipo.reunion, d = r && new Date(r.cuando.replace(' ', 'T'));
+  const aviso = [equipo.chat ? `<button type="button" data-eq="#/chat">${equipo.chat} en el chat</button>` : '', equipo.novedades ? `<button type="button" data-eq="#/novedades">${equipo.novedades} ${equipo.novedades === 1 ? 'novedad' : 'novedades'}</button>` : ''].filter(Boolean).join('');
+  c.innerHTML = `<h2>${ico('proyectos')}Equipo <button type="button" class="b-enl" data-eq="#/panel">Abrir el equipo</button></h2>
+    ${r ? `<button type="button" class="eq-reu" data-eq="#/reuniones/${Number(r.id)}"><b>${esc(fmt(d, { weekday: 'short', day: 'numeric' }))} ${esc(r.cuando.slice(11, 16))}</b><span>${esc(r.titulo)}</span></button>` : ''}
+    ${equipo.tareas.length ? equipo.tareas.map(t => `<div class="fila-ta${t.fecha && t.fecha < HOY_S ? ' atrasada' : ''}"><input type="checkbox" data-eqhecha="${Number(t.id)}" aria-label="Marcar como hecha: ${esc(t.titulo)}">
+      <button type="button" class="t eq-t" data-eq="#/tareas" data-eqt="${Number(t.id)}">${esc(t.titulo)}${t.proyecto ? `<small>${esc(t.proyecto)}</small>` : ''}</button>${t.fecha ? `<span class="fecha-atr">${Number(t.fecha.slice(8))}/${Number(t.fecha.slice(5, 7))}</span>` : ''}</div>`).join('') : '<div class="vacio">No tienes tareas pendientes en el equipo.</div>'}
+    ${equipo.total > equipo.tareas.length ? `<button type="button" class="b-enl" data-eq="#/tareas">Ver las ${equipo.total}</button>` : ''}
+    ${aviso ? `<div class="eq-leer"><span>Sin leer:</span>${aviso}</div>` : ''}`;
 }
 function pintaInicio() {
   const h = new Date().getHours();
@@ -2699,7 +2741,9 @@ function pintaInicio() {
       + (atrasadas.length ? `<div class="sec-t atrasada" style="margin-top:10px">Atrasadas (${atrasadas.length})</div>${atrasadas.slice(0, 3).map(t => filaTarea(t, true)).join('')}` : '')
       + (sinFecha.length ? `<div class="sec-t" style="margin-top:10px">Sin fecha</div>${sinFecha.slice(0, 3).map(t => filaTarea(t)).join('')}` : '');
 
-  const prox = eventos.filter(e => (e.start_date || '').slice(0, 10) > HOY_S && pasaFiltro(e)).slice(0, 7);
+  const limite = ymd(new Date(HOY.getTime() + 7.5 * 86400000));
+  const prox = [...eventos.filter(pasaFiltro), ...evEquipo()].filter(e => (e.start_date || '').slice(0, 10) > HOY_S && e.start_date.slice(0, 10) <= limite)
+    .sort((a, b) => a.start_date.localeCompare(b.start_date)).slice(0, 7);
   $('bProx').innerHTML = !uid ? '<div class="vacio">Inicia sesión para verlos.</div>'
     : prox.length ? prox.map(e => {
       const d = new Date(e.start_date.slice(0, 10) + 'T00:00:00');
@@ -2715,6 +2759,7 @@ function pintaInicio() {
        <button class="btn b-mini" type="button" data-v-ir="viajes">Todos los viajes ›</button>`
     : `<h2>${ico('viajes')}Viajes</h2><div class="vacio">No hay viajes por delante.</div><button class="btn b-mini" type="button" data-v-ir="viajes">Abrir Viajes ›</button>`;
 
+  pintaEquipo();
   pintaEncargosB();
   $('hmMotor').textContent = hmMotor;
 }
@@ -3119,7 +3164,7 @@ function crTarjeta(t, conHora) {
   const pr = crono.proyectos.find(p => p.id === t.project_id) || {};
   const h = crono.horas[t.id], hecha = t.state === 'done';
   const meta = [`<b>${esc(pr.identifier || '—')}-${Number(t.seq) || 0}</b>`, t.label ? esc(t.label) : '',
-    !conHora && t.due_date ? `📅 ${esc(crFechaCorta(t.due_date))}${h ? ' · ' + crHora(h.ini) : ''}` : ''].filter(Boolean).join(' · ');
+    !conHora && t.due_date ? `${esc(crFechaCorta(t.due_date))}${h ? ' · ' + crHora(h.ini) : ''}` : ''].filter(Boolean).join(' · ');
   return `<li class="cr-it${hecha ? ' hecha' : ''}" data-cr="${esc(t.id)}" style="--c:${crColor(pr.color)}">
     <span class="cr-bar"></span>
     ${conHora ? `<div class="cr-hora">${h ? `${crHora(h.ini)}<span>${crHora(h.fin)}</span>` : ''}</div>` : ''}
@@ -3159,7 +3204,7 @@ function crPorProyecto(lista, todas) {
   if (!cronoProy && crono.sueltas.length) {
     html += `<div class="cr-proy" style="--c:var(--tarea)"><span class="cr-ico">✓</span><div><h3>Tareas sueltas</h3><small>De FileHub, sin proyecto · ${crono.sueltas.length} con fecha</small></div></div>
       <ol class="cr-caja">${crono.sueltas.map(t => { const f = String(t.due_date).slice(0, 10); return `<li class="cr-it" data-ta="${esc(t.id)}" style="--c:var(--tarea)"><span class="cr-bar"></span>
-        <div class="cr-cuerpo"><div class="cr-tit">${esc(t.title)}</div><div class="cr-meta"><span>📅 ${f < HOY_S ? 'venció ' : ''}${esc(crFechaCorta(f))}${t.category ? ' · ' + esc(t.category) : ''}</span></div></div>
+        <div class="cr-cuerpo"><div class="cr-tit">${esc(t.title)}</div><div class="cr-meta"><span>${f < HOY_S ? 'venció ' : ''}${esc(crFechaCorta(f))}${t.category ? ' · ' + esc(t.category) : ''}</span></div></div>
         <button type="button" class="cr-check" aria-pressed="false" aria-label="Marcar hecha: ${esc(t.title)}">✓</button></li>`; }).join('')}</ol>`;
   }
   return html;
@@ -3295,6 +3340,7 @@ if (document.documentElement.classList.contains('incrustada')) setInterval(() =>
 
 function cambiaModo(v) {
   modo = v;
+  aWork({ tipo: 'vista', vista: v });
   if (!INCRUSTADA) localStorage.setItem('fh_cal_modo', v);
   if (VISTAS_CAL.includes(v)) localStorage.setItem('fh_cal_ultcal', v);
   render();
@@ -3396,6 +3442,7 @@ if (!INCRUSTADA) {
   const pinta = () => {
     const falla = fija && !bloqueo && document.visibilityState === 'visible' && !pidiendo;
     btn.setAttribute('aria-pressed', fija);
+    aWork({ tipo: 'pantalla', activa: fija });
     btn.classList.toggle('falla', falla);
     btn.title = !fija ? 'Pantalla siempre encendida: apagado' : falla ? 'El navegador no deja mantener la pantalla encendida' : 'Pantalla siempre encendida: activado';
   };
@@ -3435,7 +3482,7 @@ if (!INCRUSTADA) {
       && ![...d.querySelectorAll('textarea, input:not([type]), input[type=text], input[type=search]')].some(i => i.offsetParent && i.value !== i.defaultValue)
       && ![...d.querySelectorAll('audio, video')].some(a => !a.paused && !a.ended));
   };
-  const recargaPagina = async () => { try { await fetch(location.href, { cache: 'reload' }); } catch { return; } location.reload(); }; // sin conexión no se recarga: se quedaría en blanco
+  const recargaPagina = async () => { const w = EN_WORK ? parent : window; try { await fetch(w.location.href, { cache: 'reload' }); } catch { return; } w.location.reload(); }; // sin conexión no se recarga: se quedaría en blanco
   const vuelta = async () => {
     if (!fija || document.visibilityState !== 'visible') return;
     despierta();
@@ -3576,6 +3623,7 @@ function aplicaTema() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', oscuro ? '#0b1326' : '#f4f6fa');
   const b = $('temaBtn');
+  if (EN_WORK && $('resumenFrame')) try { $('resumenFrame').contentDocument.documentElement.dataset.tema = document.documentElement.dataset.tema; } catch { /* aún cargando */ }
   if (b) { b.textContent = TEMA_ICONO[pref]; b.title = `Tema ${TEMA_TXT[pref]} — toca para cambiar`; }
 }
 $('temaBtn').onclick = () => {
@@ -3749,15 +3797,17 @@ $('revision').addEventListener('click', async e => {
 // vuelve AQUÍ mismo; supabase-js procesa el #access_token del retorno solo
 // (detectSessionInUrl) y la sesión queda compartida con la app (mismo dominio).
 $('gbtn').onclick = async () => {
-  const { error } = await sb.auth.signInWithOAuth({
+  const { data, error } = await sb.auth.signInWithOAuth({
     provider: 'google',
     options: {
+      skipBrowserRedirect: EN_WORK, // Google no se abre dentro de un marco: se va desde la página entera
       // En calendario.win se vuelve por el puente de arditifilehub.com (ver la cabecera del archivo).
       redirectTo: EN_CALWIN ? 'https://arditifilehub.com/calendario.html?a=calwin' : `${location.origin}${location.pathname}`,
       queryParams: { access_type: 'offline', prompt: 'select_account' },
     },
   });
-  if (error) alert('No se pudo iniciar con Google: ' + error.message);
+  if (error) { alert('No se pudo iniciar con Google: ' + error.message); return; }
+  if (EN_WORK && data?.url) parent.location.href = data.url;
 };
 $('lbtn').onclick = async () => {
   const { error } = await sb.auth.signInWithPassword({ email: $('lemail').value.trim(), password: $('lpass').value });
@@ -3786,10 +3836,13 @@ function aplicaSesion(session) {
   revisionSemanal();
   escuchaCambios(recargar);
 }
+// Work necesita saber de quién es la sesión: con ella pide al servidor del equipo su propia llave.
+const sesionAWork = s => aWork({ tipo: 'sesion', uid: s?.user?.id || null, token: s?.access_token || '', nombre: s?.user ? quienSoy().nombre : '' });
 // Al volver de Google, SIGNED_IN llega en cuanto el SDK procesa el hash.
 sb.auth.onAuthStateChange((_ev, session) => {
   aplicaSesion(session);
-  if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname);
+  if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname + (EN_WORK ? location.search : ''));
+  sesionAWork(session);
 });
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
@@ -3800,8 +3853,38 @@ sb.auth.onAuthStateChange((_ev, session) => {
   await render();
   revisionSemanal();
   escuchaCambios(recargar);
+  sesionAWork(session);
 })();
+
+// ── Dentro de Work ─────────────────────────────────────────────────────────
+// Work (la página que nos contiene) manda a qué vista ir y lo del equipo; nosotros, qué vista se ve y la sesión.
+if (EN_WORK) {
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || e.source !== parent || e.data?.work !== 1) return;
+    const m = e.data;
+    if (m.tipo === 'ir') { const v = vistaWork(m.vista); document.querySelectorAll('.sheet.open').forEach(h => h.classList.remove('open')); if (v !== modo) scrollTo(0, 0); cambiaModo(v); }
+    else if (m.tipo === 'equipo') { equipo = m.datos; pintaFiltro(); if (modo === 'inicio') pintaInicio(); else if (modo === 'mes') renderMes(rango().start); else if (VISTAS_CAL.includes(modo)) renderCols(); }
+    else if (m.tipo === 'recargar') $('recargarBtn').click();
+    else if (m.tipo === 'pantalla') $('fijaBtn').click();
+    else if (m.tipo === 'anadir') abrePanel(VISTAS_CAL.includes(modo) && modo !== 'mes' ? ymd(cursor) : HOY_S);
+    else if (m.tipo === 'tema') { document.documentElement.dataset.temaPref = m.tema === 'dark' ? 'dark' : 'light'; aplicaTema(); }
+    else if (m.tipo === 'salir') sb.auth.signOut({ scope: 'local' }).finally(() => { equipo = null; aplicaSesion(null); sesionAWork(null); });
+  });
+  // Lo del equipo se abre en Work
+  const abreEq = x => aWork({ tipo: 'abrir', enlace: x.dataset.eq, tarea: x.dataset.eqt || null });
+  document.addEventListener('click', e => {
+    const x = e.target.closest('[data-eq]');
+    if (x) { e.preventDefault(); e.stopPropagation(); abreEq(x); }
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches?.('[data-eq]:not(button)')) abreEq(e.target);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); aWork({ tipo: 'buscar' }); }
+  });
+  document.addEventListener('change', e => { if (e.target.dataset?.eqhecha) { e.target.disabled = true; aWork({ tipo: 'hecha', id: Number(e.target.dataset.eqhecha) }); } });
+  aWork({ tipo: 'listo', vista: modo });
+}
 </script>
 
+<script>if (document.documentElement.classList.contains('work')) document.body.appendChild(Object.assign(document.createElement('script'), { src: '/work-limpia.js' }));</script>
 </body>
 </html>

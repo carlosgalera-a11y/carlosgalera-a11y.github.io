@@ -9,13 +9,20 @@
   // Tema, aplicado antes de pintar. En FileHub manda el del calendario (fh_cal_tema: auto | light | dark);
   // en el Workspace, ws_tema ('claro' u oscuro por defecto). ?tema=claro|oscuro lo fuerza (pruebas).
   (function(){ try {
-    var forzado = new URLSearchParams(location.search).get('tema'), claro;
+    var forzado = new URLSearchParams(location.search).get('tema'), claro, enWork = false;
+    // Dentro de Work (calendario.win): mismos colores, letra y tema que el resto
+    try { enWork = parent !== window && parent.document.documentElement.classList.contains('work'); } catch(_){}
     if (forzado) claro = forzado === 'claro';
-    else if (/(^|\.)arditifilehub\.com$/.test(location.hostname)) {
+    else if (/(^|\.)arditifilehub\.com$/.test(location.hostname) || enWork) {
       var pref = localStorage.getItem('fh_cal_tema') || 'auto';
       claro = !(pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches));
     } else claro = localStorage.getItem('ws_tema') === 'claro';
     if (claro) document.documentElement.classList.add('claro');
+    if (enWork) {
+      document.documentElement.classList.add('work');
+      document.documentElement.dataset.tema = claro ? 'light' : 'dark';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/work-base.css'; document.head.appendChild(l);
+    }
   } catch(_){} })();
   // Incrustada en la tablet o el calendario: si allí se cambia el tema, se cambia aquí también.
   addEventListener('storage', function (e) {
@@ -23,6 +30,7 @@
     var pref = e.newValue || 'auto';
     var claro = !(pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches));
     document.documentElement.classList.toggle('claro', claro);
+    if (document.documentElement.classList.contains('work')) document.documentElement.dataset.tema = claro ? 'light' : 'dark';
   });
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -910,5 +918,6 @@ document.addEventListener('click', async e => {
   }
 })();
 </script>
+<script>if (document.documentElement.classList.contains('work')) document.body.appendChild(Object.assign(document.createElement('script'), { src: '/work-limpia.js' }));</script>
 </body>
 </html>

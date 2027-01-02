@@ -24,6 +24,11 @@
     // ?solo=resumen | viajes | vuelos → una sola vista, sin cabecera ni lateral (incrustada en calendario.html).
     var solo = new URLSearchParams(location.search).get('solo');
     if (['resumen', 'viajes', 'vuelos', 'egs', 'cap', 'proyectos', 'contactos', 'anotaciones', 'enlaces'].includes(solo)) document.documentElement.classList.add('solo');
+    // Dentro de Work (calendario.win): mismos colores y letra que el resto
+    try { if (parent !== window && parent.document.documentElement.classList.contains('work')) {
+      document.documentElement.classList.add('work');
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/work-base.css'; document.head.appendChild(l);
+    } } catch (_) { /* otra web */ }
   })();
 </script>
 <style>
@@ -3330,5 +3335,6 @@ function datosDemo() {
   ];
 }
 </script>
+<script>if (document.documentElement.classList.contains('work')) document.body.appendChild(Object.assign(document.createElement('script'), { src: '/work-limpia.js' }));</script>
 </body>
 </html>
