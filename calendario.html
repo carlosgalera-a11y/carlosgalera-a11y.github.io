@@ -3837,7 +3837,7 @@ function aplicaSesion(session) {
   escuchaCambios(recargar);
 }
 // Work necesita saber de quién es la sesión: con ella pide al servidor del equipo su propia llave.
-const sesionAWork = s => aWork({ tipo: 'sesion', uid: s?.user?.id || null, token: s?.access_token || '', nombre: s?.user ? quienSoy().nombre : '' });
+const sesionAWork = s => aWork({ tipo: 'sesion', uid: s?.user?.id || null, token: s?.access_token || '', nombre: s?.user ? quienSoy().nombre : '', agentes: s?.user?.id === UID_CARLOS });
 // Al volver de Google, SIGNED_IN llega en cuanto el SDK procesa el hash.
 sb.auth.onAuthStateChange((_ev, session) => {
   aplicaSesion(session);

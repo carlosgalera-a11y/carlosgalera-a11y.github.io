@@ -4,17 +4,19 @@ const app = document.getElementById('app');
 const modalRoot = document.getElementById('modal-root');
 const toastEl = document.getElementById('toast');
 
-// En calendario.win la página lleva data-personal="1" y data-api="https://proyectoshub.com": además del equipo
-// muestra la parte personal del dueño (calendario.html, en un marco) y habla con el servidor con su propia llave.
+// Con data-personal="1" muestra la parte personal del dueño (calendario.html, en un marco). Así está en calendario.win,
+// que solo enseña lo suyo. Si además lleva data-api="https://proyectoshub.com", enseña también la parte del equipo.
 const PERSONAL = document.documentElement.dataset.personal === '1';
 const API = (PERSONAL && document.documentElement.dataset.api) || '';
+const SOLO_MIO = PERSONAL && !API;
+const TEAM_INI = SOLO_MIO ? 'sin-acceso' : 'espera';
 
 // Estado de la parte personal: qué vista enseña el marco y de quién es la sesión
-const MIO = { listo: false, vista: null, pide: null, uid: null, access: '', nombre: '', pantalla: false };
+const MIO = { listo: false, vista: null, pide: null, uid: null, access: '', nombre: '', agentes: false, pantalla: false };
 
 const S = {
   cfg: null,
-  team: PERSONAL ? 'espera' : 'ok', // espera | ok | sin-conexion | sin-acceso
+  team: PERSONAL ? TEAM_INI : 'ok', // espera | ok | sin-conexion | sin-acceso
   me: null,
   data: null,
   raw: '',
@@ -206,7 +208,7 @@ async function run(fn) {
       S.me = null;
       S.data = null;
       closeModal();
-      if (PERSONAL) { localStorage.removeItem(TEAM_KEY); S.team = 'espera'; connectTeam(); }
+      if (PERSONAL) { localStorage.removeItem(TEAM_KEY); S.team = TEAM_INI; connectTeam(); }
       render();
     } else {
       toast(e.message || 'Algo ha fallado');
@@ -354,7 +356,7 @@ const MIO_NAV = [
 ];
 const CAL_VIEWS = ['mes', 'semana', 'tres', 'dia'];
 const mioKey = (v) => (CAL_VIEWS.includes(v) ? 'cal' : v);
-const mioNav = () => MIO_NAV.filter((n) => n[0] !== 'agentes' || S.team !== 'sin-acceso');
+const mioNav = () => MIO_NAV.filter((n) => n[0] !== 'agentes' || MIO.agentes);
 
 // Secciones fijas en la barra inferior del móvil (el resto va en «Más»)
 const MIO_MOBILE = ['inicio', 'cal', 'crono', 'viajes'];
@@ -467,7 +469,7 @@ function render(resetScroll = false) {
   const navHtml = mine ? navHtmlOf(mioNav(), MIO_MOBILE, '#/mi/', nav[0], {}) : navHtmlOf(NAV, MOBILE_NAV, '#/', r.page, badges);
   const swap = swapHtml(mine, (badges.novedades || 0) + (badges.chat || 0));
   const who = hasTeam ? { av: avatar(S.me, 34), name: fullName(S.me), sub: S.me.role === 'admin' ? 'Administrador' : 'Miembro' }
-    : MIO.uid ? { av: `<span class="av" style="--s:34px">${esc((MIO.nombre || '?')[0].toUpperCase())}</span>`, name: MIO.nombre, sub: 'Parte personal' } : null;
+    : MIO.uid ? { av: `<span class="av" style="--s:34px">${esc((MIO.nombre || '?')[0].toUpperCase())}</span>`, name: MIO.nombre, sub: SOLO_MIO ? '' : 'Parte personal' } : null;
   const sideHtml = `<aside class="side">
       <a class="brand" href="${PERSONAL ? '#/mi/inicio' : '#/panel'}" aria-label="Work, ir al inicio"><img src="/favicon.svg" alt="" width="30" height="30"><span>Work</span></a>
       ${swap}
@@ -1977,7 +1979,7 @@ const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 
 function paletteItems(query) {
   const d = S.data;
-  const mio = PERSONAL ? mioNav().map(([k, label, ic]) => ({ ic, label, sub: 'Mío', href: `#/mi/${k}` })) : [];
+  const mio = PERSONAL ? mioNav().map(([k, label, ic]) => ({ ic, label, sub: SOLO_MIO ? 'Sección' : 'Mío', href: `#/mi/${k}` })) : [];
   if (!d) {
     const q = norm(query.trim());
     return mio.filter((x) => norm(x.label).includes(q));
@@ -2008,6 +2010,12 @@ function paletteList(query) {
 const GUIDE_MIO = [
   ['home', 'Mío', 'Tu parte personal: calendario, tareas, viajes, documentos y agentes. Solo la ves tú; el equipo no.'],
   ['users', 'Equipo', 'Proyectos, tareas, chat y reuniones compartidos. Tus tareas y las reuniones del equipo salen también en tu calendario.'],
+];
+const GUIDE_SOLO = [
+  ['home', 'Inicio', 'Tu día de un vistazo: lo de hoy, lo próximo, tus tareas y tus notas.'],
+  ['plus', 'Añadir', 'El botón de arriba apunta una cita o una tarea en la sección que estás viendo.'],
+  ['search', 'Ir a…', 'Busca cualquier sección por su nombre. También se abre con Ctrl K (⌘ K en el Mac).'],
+  ['screen', 'Pantalla encendida', 'Evita que se apague la pantalla mientras tienes Work abierta.'],
 ];
 const GUIDE = [
   ['home', 'Inicio', 'Tu día de un vistazo: tus tareas, las vencidas, las dudas abiertas y cómo va cada proyecto.'],
@@ -2068,7 +2076,7 @@ const ACT = {
       // Cierra las dos: la del equipo (si contesta) y la del calendario en este navegador
       if (S.me) await api('POST', '/auth/logout').catch(() => {});
       localStorage.removeItem(TEAM_KEY);
-      S.me = null; S.data = null; S.raw = ''; S.team = 'espera';
+      S.me = null; S.data = null; S.raw = ''; S.team = TEAM_INI;
       tellMio({ tipo: 'salir' });
       location.hash = '#/mi/inicio';
       render();
@@ -2594,7 +2602,7 @@ const ACT = {
   }),
 
   // Barra superior
-  retryTeam: () => { S.team = 'espera'; render(); connectTeam(); },
+  retryTeam: () => { S.team = TEAM_INI; render(); connectTeam(); },
   mioAdd: () => tellMio({ tipo: 'anadir' }),
   mioPantalla: () => tellMio({ tipo: 'pantalla' }),
   refreshNow: () => run(async () => {
@@ -2604,7 +2612,7 @@ const ACT = {
     toast('Actualizado');
   }),
   openPalette: () => {
-    rawModal(`<div class="pal-in">${icon('search')}<input id="pal-input" type="text" placeholder="Ir a un proyecto, tarea, duda, reunión…" autocomplete="off" aria-label="Buscar"></div>
+    rawModal(`<div class="pal-in">${icon('search')}<input id="pal-input" type="text" placeholder="${SOLO_MIO ? 'Ir a una sección…' : 'Ir a un proyecto, tarea, duda, reunión…'}" autocomplete="off" aria-label="Buscar"></div>
       <div class="pal-list" id="pal-list">${paletteList('')}</div>`, 'palette');
     $('#pal-input').focus();
   },
@@ -2616,7 +2624,7 @@ const ACT = {
     else ACT[x.act]({ id: String(x.id) });
   },
   openGuide: () => infoModal('Guía rápida',
-    `<div class="guide">${[...(PERSONAL ? GUIDE_MIO : []), ...GUIDE].map(([ic, t, d]) => `<div>${icon(ic)}<span><b>${t}</b>${d}</span></div>`).join('')}</div>`),
+    `<div class="guide">${[...(SOLO_MIO ? GUIDE_SOLO : PERSONAL ? [...GUIDE_MIO, ...GUIDE] : GUIDE)].map(([ic, t, d]) => `<div>${icon(ic)}<span><b>${t}</b>${d}</span></div>`).join('')}</div>`),
 
   // Equipo
   newMember: () => formModal({
@@ -3117,7 +3125,7 @@ document.addEventListener('visibilitychange', poll);
 /* ---------- Parte personal (solo en calendario.win) ---------- */
 
 async function connectTeam() {
-  if (connectTeam.busy) return;
+  if (SOLO_MIO || connectTeam.busy) return;
   connectTeam.busy = true;
   try {
     for (let i = 0; i < 2; i++) {
@@ -3213,10 +3221,11 @@ window.addEventListener('message', (e) => {
     MIO.access = m.token || '';
     MIO.uid = m.uid || null;
     MIO.nombre = m.nombre || '';
+    MIO.agentes = !!m.agentes;
     const k = teamKey();
     // La llave del equipo es de una cuenta concreta: si cambia, se tira
     if (k && k.uid !== MIO.uid) localStorage.removeItem(TEAM_KEY);
-    if (antes !== MIO.uid && (!k || k.uid !== MIO.uid)) { S.me = null; S.data = null; S.raw = ''; S.team = 'espera'; }
+    if (antes !== MIO.uid && (!k || k.uid !== MIO.uid)) { S.me = null; S.data = null; S.raw = ''; S.team = TEAM_INI; }
     if (MIO.uid && !S.me) connectTeam();
     render();
   } else if (m.tipo === 'pantalla') {
@@ -3252,7 +3261,7 @@ function bootPersonal() {
   let guardada = null;
   try { guardada = JSON.parse(localStorage.getItem('sb-igvadjgjpyuvzailjqwg-auth-token')); } catch { /* sin sesión */ }
   const k = teamKey();
-  if (k && k.uid !== guardada?.user?.id) localStorage.removeItem(TEAM_KEY);
+  if (SOLO_MIO || (k && k.uid !== guardada?.user?.id)) localStorage.removeItem(TEAM_KEY);
   else if (k) { MIO.uid = k.uid; connectTeam(); }
   render();
   // Si el equipo no contesta, se reintenta solo
