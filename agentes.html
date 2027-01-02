@@ -166,14 +166,37 @@
   .archivo .fila-botones { margin-top: 8px; }
   .archivo audio { display: block; width: 100%; margin-top: 8px; }
   .archivo a { color: var(--acento-texto); font-size: 12.5px; }
+  /* Pestaña «Hablar con Hermes» (agentes-hermes.js). */
+  .hm-rejilla { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  @media (max-width: 860px) { .hm-rejilla { grid-template-columns: minmax(0, 1fr); } }
+  .hm-rejilla h2 button { margin-left: auto; }
+  .hm-log { height: clamp(260px, 52vh, 620px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+  .hm { max-width: 88%; padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; flex: none; }
+  .hm.yo { align-self: flex-end; background: var(--acento-fondo); }
+  .hm.el { align-self: flex-start; background: var(--hueco); border: 1px solid var(--borde); }
+  .hm pre { margin: 6px 0; padding: 8px 10px; background: var(--gris-fondo); overflow-x: auto; font-size: 12px; }
+  .hm code { background: var(--gris-fondo); padding: 1px 4px; font-size: 12.5px; }
+  .hm a, .motivo a { color: var(--acento-texto); }
+  .hm-pie { display: flex; align-items: center; gap: 7px; color: var(--tenue); font-size: 12px; flex: none; }
+  .hm-pie.mal, .hm-aviso { color: var(--rojo); font-size: 12.5px; }
+  .hm-late { width: 8px; height: 8px; border-radius: 50%; background: var(--acento); animation: late 1.1s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .hm-late { animation: none; } }
+  .hm-vacio { margin: auto; max-width: 42ch; text-align: center; }
+  .hm-form { margin-top: 12px; }
+  .hm-form textarea { min-height: 56px; }
+  .hm-form .fila-botones { margin-top: 8px; }
+  .hm-nota { margin-bottom: 10px; }
+  [hidden] { display: none !important; }
   .pie-res { margin-top: 14px; color: var(--tenue); font-size: 12px; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
 <div class="ancho" id="raiz"><div class="centro"><p>Cargando…</p></div></div>
+<script src="/agentes-hermes.js?v=1"></script>
 <script>
 /* Centro de agentes (solo el dueño). Se publica en FileHub (pestaña «Agentes» de calendario.html) y en el Workspace:
  * en cada sitio vive en su mismo origen para compartir la sesión de Supabase. La copia maestra es la de filehub2026.
+ *  - Hablar con Hermes (pestaña inicial): el chat y los fallos que han contado otras personas. Está en agentes-hermes.js.
  *  - Encargar: inserta en agente_encargos; el PC lo recoge cada 2 min (encargos-hermes.py) y lo lanza en el tablero de Hermes.
  *  - Tablero: lo que sube el PC a panel_tablet cada 2 min (panel-tablet.py), con el motivo de cada tarea bloqueada.
  *    Su hora dice si el PC sigue vivo.
@@ -248,11 +271,11 @@ const IDEAS = [
 ];
 
 // acciones: lo que has decidido sobre tareas bloqueadas. borradores: respuestas a medio escribir, por tarea (repintar no las pierde).
-// ver: pestaña interna a la vista ('tablero' o 'resultados'). resultados: archivos entregados por los agentes; resFiltro los
+// ver: pestaña interna a la vista ('hermes', 'tablero' o 'resultados'). resultados: archivos entregados por los agentes; resFiltro los
 // acota; audio guarda el enlace de los que se están escuchando y enlace el de los que el navegador no dejó abrir solo.
 const estado = { tareas: [], tableroAt: null, encargos: [], acciones: [], filtro: null, aviso: null, enviando: false, cargando: true,
   falloTablero: null, borradores: {}, confirma: null, accionando: null,
-  ver: new URLSearchParams(location.search).get('ver') === 'resultados' ? 'resultados' : 'tablero',
+  ver: ['tablero', 'resultados'].includes(new URLSearchParams(location.search).get('ver')) ? new URLSearchParams(location.search).get('ver') : 'hermes',
   borrador: { agente: 'coordinador', titulo: '', detalle: '' },
   resultados: [], falloResultados: null, resFiltro: { agente: '', texto: '', tarea: '' }, resConfirma: null, resOcupado: null,
   audio: {}, enlace: {}, demoListo: false };
@@ -710,10 +733,10 @@ function pintaTodo() {
       <button data-act="recargar">Actualizar</button>
     </div>
     <div class="pestanas" role="tablist" aria-label="Secciones del centro de agentes">
-      ${pestana('tablero', 'Encargos y tablero', 0)}${pestana('resultados', 'Resultados agentes', estado.resultados.length)}
+      ${pestana('hermes', 'Hablar con Hermes', 0)}${pestana('tablero', 'Encargos y tablero', 0)}${pestana('resultados', 'Resultados agentes', estado.resultados.length)}
     </div>
     ${estado.aviso ? `<div class="aviso ${estado.aviso[0]}" role="status">${esc(estado.aviso[1])}</div>` : ''}
-    <div id="panel" role="tabpanel" aria-labelledby="pes-${estado.ver}">${enResultados ? pintaResultados() : `
+    <div id="panel" role="tabpanel" aria-labelledby="pes-${estado.ver}">${estado.ver === 'hermes' ? '' : enResultados ? pintaResultados() : `
     ${avisoBloqueadas()}
     <div class="rejilla">
       <div class="col">
@@ -757,6 +780,7 @@ function pintaTodo() {
         </section>
       </div>
     </div>`}</div>`;
+  if (estado.ver === 'hermes') Hermes.monta(document.getElementById('panel'), { sb, demo: DEMO, esc });
   actualizaVoz();  // repintar rehace los botones del micrófono: si estabas dictando, que se siga viendo
   if (cursor) { const b2 = document.getElementById('res-busca'); if (b2) { b2.focus(); try { b2.setSelectionRange(cursor[0], cursor[1]); } catch (_) {} } }
 }
@@ -823,7 +847,7 @@ document.addEventListener('click', async e => {
     if (act === 'res-tarea') estado.resFiltro = { agente: '', texto: '', tarea: id };
     try {  // el enlace directo acompaña a la pestaña (recargar o compartirlo abre la misma)
       const u = new URL(location.href);
-      if (estado.ver === 'resultados') u.searchParams.set('ver', 'resultados'); else u.searchParams.delete('ver');
+      if (estado.ver === 'hermes') u.searchParams.delete('ver'); else u.searchParams.set('ver', estado.ver);
       history.replaceState(null, '', u);
     } catch (_) {}
     pinta();
@@ -910,7 +934,7 @@ document.addEventListener('click', async e => {
       const a = document.activeElement;
       const suena = [...document.querySelectorAll('audio[data-res]')].some(x => !x.paused);
       if (document.hidden || estado.enviando || estado.accionando || estado.resOcupado || estado.resConfirma || suena || voz.quiere
-        || (a && a.closest && a.closest('#form, textarea[data-resp], #res-busca'))) return;
+        || (a && a.closest && a.closest('#form, textarea[data-resp], #res-busca, .hermes'))) return;
       await cargar(); pinta();
     }, 60000);
   } catch (e) {
