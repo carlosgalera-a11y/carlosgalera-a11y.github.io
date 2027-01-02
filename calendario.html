@@ -748,6 +748,10 @@
   .pet-e.hecha { background: var(--ev-fitness-bg); color: var(--ev-fitness-fg); }
   .pet-d { font-size: 13px; color: var(--ink); padding: 0 2px 10px; overflow-wrap: anywhere; }
   .pet-d p { margin: 0 0 5px; } .pet-d a { color: var(--indigo); font-weight: 600; }
+  /* Noticias del día: titulares por tema; al tocar uno se abre el resumen */
+  .nt-tema { font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 8px 0 0; }
+  .nt-tema:first-child { margin-top: 0; }
+  .pet-d .nt-clave { color: var(--muted); }
   .b-hoy-cab { display: flex; align-items: flex-start; gap: 10px; }
   .b-hoy-cab > div { flex: 1; }
   .b-saludo { font-size: 12.5px; color: var(--muted); font-weight: 600; }
@@ -864,7 +868,7 @@
     .b-hero { order: 0; grid-template-columns: minmax(0, 1fr); padding: 16px 14px; gap: 14px; border-radius: 20px; } .b-hero .b-card { padding: 0; } .b-hero .b-semana { padding: 11px 10px; }
     .b-hero .b-fecha { font-size: 27px; } .b-hero .b-hoy-cab > div { flex: 1; }
     .b-pet, .b-crono { order: 1; } .b-archivos { order: 2; } .b-tareas { order: 3; } .b-prox { order: 4; }
-    .b-chat { order: 5; } .b-viaje { order: 6; } .b-encargo { order: 7; } .b-atajos { order: 8; }
+    .b-noticias { order: 5; } .b-chat { order: 5; } .b-viaje { order: 6; } .b-encargo { order: 7; } .b-atajos { order: 8; }
     .b-card { padding: 14px; border-radius: 18px; }
     .b-fecha { font-size: 22px; }
     .b-num { font-size: 16px; }
@@ -1067,6 +1071,7 @@
       <div class="b-col b-c1">
       <section class="b-card b-pet" id="bPet" hidden></section>
       <section class="b-card b-crono" id="bCrono" hidden></section>
+      <section class="b-card b-noticias" id="bNoticias" hidden></section>
       <section class="b-card b-chat">
         <h2><i data-ic="hermes"></i>Hermes <span class="b-motor" id="hmMotor"></span></h2>
         <div id="hmLog" class="hm-log" aria-live="polite"><div class="vacio">Pregúntale lo que quieras: «qué tengo el jueves», «apúntame llamar al banco mañana»…</div></div>
@@ -1364,6 +1369,7 @@ const ICONOS = {
   anotaciones: `<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>`,
   enlaces: `<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`,
   podcast: `<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>`,
+  noticias: `<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8z"/>`,
   agentes: `<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>`,
   mas: `<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>`,
   claude: `<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/>`,
@@ -1738,7 +1744,7 @@ async function render() {
   traePestana();
   $('rangoTitulo').textContent = tituloRango();
   const { start, end } = rango();
-  await Promise.all([cargarDatos(ymd(start), ymd(end)), cargarPlanes(), cargarViajes(), modo === 'podcast' ? cargarPodcasts() : null, modo === 'inicio' ? cargaEncargosB() : null, modo === 'inicio' ? cargaArchivos() : null, esCrono() || modo === 'inicio' ? cargarCrono() : null]);
+  await Promise.all([cargarDatos(ymd(start), ymd(end)), cargarPlanes(), cargarViajes(), modo === 'podcast' ? cargarPodcasts() : null, modo === 'inicio' ? cargaEncargosB() : null, modo === 'inicio' ? cargaArchivos() : null, esCrono() || modo === 'inicio' ? cargarCrono() : null, modo === 'inicio' ? cargarNoticias() : null]);
   pintaPlanesBtn();
   document.body.classList.toggle('en-resumen', esIncrustada());
   document.body.classList.toggle('en-viajes', modo === 'viajes');
@@ -1747,7 +1753,7 @@ async function render() {
   $('vistaCrono').style.display = esCrono() ? '' : 'none';
   document.body.classList.toggle('en-inicio', modo === 'inicio');
   $('vistaInicio').style.display = modo === 'inicio' ? '' : 'none';
-  if (modo === 'inicio') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; $('vistaResumen').style.display = 'none'; $('vistaViajes').style.display = 'none'; $('vistaPodcast').style.display = 'none'; pintaInicio(); pintaPeticiones(); pintaCronoInicio(); pintaArchivos(); pintaParte(); $('estado').style.display = uid ? 'none' : 'block'; $('estado').textContent = uid ? '' : 'Sin sesión: se ven los turnos, pero no tus eventos ni tareas de FileHub.'; return; }
+  if (modo === 'inicio') { $('vistaMes').style.display = 'none'; $('cols').style.display = 'none'; $('vistaResumen').style.display = 'none'; $('vistaViajes').style.display = 'none'; $('vistaPodcast').style.display = 'none'; pintaInicio(); pintaPeticiones(); pintaCronoInicio(); pintaNoticias(); pintaArchivos(); pintaParte(); $('estado').style.display = uid ? 'none' : 'block'; $('estado').textContent = uid ? '' : 'Sin sesión: se ven los turnos, pero no tus eventos ni tareas de FileHub.'; return; }
   $('vistaResumen').style.display = esIncrustada() ? '' : 'none';
   $('vistaViajes').style.display = modo === 'viajes' ? '' : 'none';
   $('vistaPodcast').style.display = modo === 'podcast' ? '' : 'none';
@@ -3209,9 +3215,30 @@ $('bPet').addEventListener('click', e => {
 // Al volver a la pestaña con Inicio abierto, se releen las peticiones: así el estado está al día sin tocar ⟳.
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || modo !== 'inicio' || !uid) return;
-  await cargarCrono();
-  if (modo === 'inicio' && !crono.fallo) { pintaPeticiones(); pintaCronoInicio(); }
+  await Promise.all([cargarCrono(), cargarNoticias()]);
+  if (modo !== 'inicio') return;
+  if (!crono.fallo) { pintaPeticiones(); pintaCronoInicio(); }
+  pintaNoticias();
 });
+
+// En Inicio: el resumen diario de noticias. Lo deja cada mañana el workflow noticias.yml (Horizon) en
+// `noticias_diarias`; aquí solo se lee el último. Si un día falla, sigue el anterior con su fecha.
+let noticias = null;
+async function cargarNoticias() {
+  if (!uid) { noticias = null; return; }
+  const { data, error } = await sb.from('noticias_diarias').select('dia,noticias,leidas').order('dia', { ascending: false }).limit(1);
+  if (!error) noticias = data?.[0] || null;
+}
+function pintaNoticias() {
+  const c = $('bNoticias');
+  const lista = (Array.isArray(noticias?.noticias) ? noticias.noticias : []).filter(n => n?.titulo && /^https?:\/\//i.test(n.url || ''));
+  c.hidden = !lista.length;
+  if (!lista.length) { c.innerHTML = ''; return; }
+  const abiertas = new Set([...c.querySelectorAll('.pet[open]')].map(d => d.dataset.nt));
+  const temas = [...new Set(lista.map(n => n.tema || 'Otras'))];
+  c.innerHTML = `<h2>${ico('noticias')}Noticias <span class="b-motor">${noticias.dia === HOY_S ? 'de hoy' : 'del ' + esc(crFechaCorta(noticias.dia))}</span></h2><div>${temas.map(t => `<h3 class="nt-tema">${esc(t)}</h3>${lista.filter(n => (n.tema || 'Otras') === t).map(n => `<details class="pet" data-nt="${esc(n.url)}"${abiertas.has(n.url) ? ' open' : ''}><summary><span class="pet-t">${esc(n.titulo)}</span></summary>
+      <div class="pet-d"><p>${esc(n.resumen)}</p>${n.clave ? `<p class="nt-clave">${esc(n.clave)}</p>` : ''}<p><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Leer en ${esc(n.fuente || 'la fuente')}</a></p></div></details>`).join('')}`).join('')}</div>`;
+}
 
 // En Inicio: lo del primer día con tarjetas pendientes (hoy, o el siguiente).
 function pintaCronoInicio() {
